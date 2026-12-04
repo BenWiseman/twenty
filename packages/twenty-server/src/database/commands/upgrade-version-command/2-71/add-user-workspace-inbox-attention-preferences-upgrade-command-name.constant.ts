@@ -1,0 +1,2 @@
+export const ADD_USER_WORKSPACE_INBOX_ATTENTION_PREFERENCES_UPGRADE_COMMAND_NAME =
+  '2.71.0_AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand_1796657268090';

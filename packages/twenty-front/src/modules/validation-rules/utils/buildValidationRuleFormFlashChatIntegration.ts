@@ -32,7 +32,10 @@ export const buildValidationRuleFormFlashChatIntegration = ({
     EnrichedObjectMetadataItem,
     'nameSingular' | 'labelSingular' | 'fields'
   >;
-  values: ValidationRuleFormValues;
+  values: Pick<
+    ValidationRuleFormValues,
+    'name' | 'description' | 'expression' | 'message' | 'errorFieldMetadataId'
+  >;
   validationErrors: ValidationRuleFormError[];
   onUpdate: (update: Partial<ValidationRuleFormValues>) => void;
 }): FormFlashChatIntegration => ({

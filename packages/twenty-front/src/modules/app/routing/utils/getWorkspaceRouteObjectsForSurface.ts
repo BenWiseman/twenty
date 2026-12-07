@@ -11,7 +11,8 @@ export const getWorkspaceRouteObjectsForSurface = ({
   surface: WorkspaceSurfaceType;
 }): WorkspaceRouteObject[] =>
   routeObjects.flatMap((routeObject) => {
-    const isStructuralRoute = routeObject.children !== undefined;
+    const { children: childRouteObjects } = routeObject;
+    const isStructuralRoute = childRouteObjects !== undefined;
     const isAvailableOnSurface =
       routeObject.handle?.workspaceSurfaces.includes(surface) ??
       (isStructuralRoute || surface === 'main');
@@ -22,7 +23,7 @@ export const getWorkspaceRouteObjectsForSurface = ({
 
     const children = isStructuralRoute
       ? getWorkspaceRouteObjectsForSurface({
-          routeObjects: routeObject.children ?? [],
+          routeObjects: childRouteObjects,
           surface,
         })
       : undefined;

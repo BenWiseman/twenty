@@ -14,7 +14,13 @@ jest.mock('@/context-store/utils/setRouteContextStoreValues', () => ({
 const SPLIT_VIEW_PATH =
   '/objects/people/split/object/person/1?viewId=view-1&split.query.tab=notes';
 
-const syncWithPath = (store: ReturnType<typeof createStore>, path: string) => {
+const syncWithPath = ({
+  store,
+  path,
+}: {
+  store: ReturnType<typeof createStore>;
+  path: string;
+}) => {
   const location: Location = {
     pathname: '/',
     search: '',
@@ -30,10 +36,13 @@ const syncWithPath = (store: ReturnType<typeof createStore>, path: string) => {
   });
 };
 
-const getContextStoreEntryId = (
-  store: ReturnType<typeof createStore>,
-  contextStoreInstanceId: string,
-) =>
+const getContextStoreEntryId = ({
+  store,
+  contextStoreInstanceId,
+}: {
+  store: ReturnType<typeof createStore>;
+  contextStoreInstanceId: string;
+}) =>
   store.get(
     contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
       contextStoreInstanceId,
@@ -44,14 +53,22 @@ describe('syncPanePageHistoryWithRouterState', () => {
   it('gives each split view pane its own page, filled from its own part of the location', () => {
     const store = createStore();
 
-    syncWithPath(store, SPLIT_VIEW_PATH);
+    syncWithPath({ store, path: SPLIT_VIEW_PATH });
 
-    const firstPanePageId = getContextStoreEntryId(store, 'first');
-    const secondPanePageId = getContextStoreEntryId(store, 'second');
+    const firstPanePageId = getContextStoreEntryId({
+      store,
+      contextStoreInstanceId: 'first',
+    });
+    const secondPanePageId = getContextStoreEntryId({
+      store,
+      contextStoreInstanceId: 'second',
+    });
 
     expect(secondPanePageId).not.toBeNull();
     expect(secondPanePageId).not.toBe(firstPanePageId);
-    expect(getContextStoreEntryId(store, 'main')).toBe(firstPanePageId);
+    expect(
+      getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
+    ).toBe(firstPanePageId);
     expect(setRouteContextStoreValues).toHaveBeenCalledWith(
       expect.objectContaining({
         contextStoreInstanceId: firstPanePageId,
@@ -77,19 +94,21 @@ describe('syncPanePageHistoryWithRouterState', () => {
   it('points main to the focused pane until the second pane closes', () => {
     const store = createStore();
 
-    syncWithPath(store, SPLIT_VIEW_PATH);
+    syncWithPath({ store, path: SPLIT_VIEW_PATH });
     setFocusedPanePosition({ store, panePosition: 'second' });
 
-    expect(getContextStoreEntryId(store, 'main')).toBe(
-      getContextStoreEntryId(store, 'second'),
-    );
+    expect(
+      getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
+    ).toBe(getContextStoreEntryId({ store, contextStoreInstanceId: 'second' }));
 
-    syncWithPath(store, '/objects/people');
+    syncWithPath({ store, path: '/objects/people' });
 
     expect(store.get(focusedPanePositionState.atom)).toBe('first');
-    expect(getContextStoreEntryId(store, 'second')).toBeNull();
-    expect(getContextStoreEntryId(store, 'main')).toBe(
-      getContextStoreEntryId(store, 'first'),
-    );
+    expect(
+      getContextStoreEntryId({ store, contextStoreInstanceId: 'second' }),
+    ).toBeNull();
+    expect(
+      getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
+    ).toBe(getContextStoreEntryId({ store, contextStoreInstanceId: 'first' }));
   });
 });

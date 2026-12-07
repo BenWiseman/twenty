@@ -21,20 +21,22 @@ export const getValidationRuleFormErrors = ({
     fields,
   });
 
-  return [
-    ...(isNonEmptyString(values.name.trim())
-      ? []
-      : [{ field: 'name', message: t`Name is required` }]),
-    ...(isNonEmptyString(values.message.trim())
-      ? []
-      : [{ field: 'message', message: t`Message is required` }]),
-    ...(compilationResult.isValid
-      ? []
-      : [
-          {
-            field: 'expression',
-            message: getValidationRuleErrorMessage(compilationResult),
-          },
-        ]),
-  ];
+  const errors: ValidationRuleFormError[] = [];
+
+  if (!isNonEmptyString(values.name.trim())) {
+    errors.push({ field: 'name', message: t`Name is required` });
+  }
+
+  if (!isNonEmptyString(values.message.trim())) {
+    errors.push({ field: 'message', message: t`Message is required` });
+  }
+
+  if (!compilationResult.isValid) {
+    errors.push({
+      field: 'expression',
+      message: getValidationRuleErrorMessage(compilationResult),
+    });
+  }
+
+  return errors;
 };

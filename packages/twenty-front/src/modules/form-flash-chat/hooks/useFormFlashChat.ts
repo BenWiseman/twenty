@@ -4,6 +4,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useCallback, useState } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -25,17 +26,22 @@ import { getErrorMessageFromApolloError } from '~/utils/get-error-message-from-a
 
 const MAX_HISTORY_MESSAGES = 48;
 
+const describeFieldUpdate = ({
+  fieldName,
+  status,
+}: FormFlashChatFieldUpdateOutcome): string =>
+  status === 'APPLIED'
+    ? doNotTranslate(`${fieldName} applied`)
+    : doNotTranslate(`${fieldName} rejected, the person had edited it`);
+
 const describeFieldUpdates = (
   fieldUpdates: FormFlashChatFieldUpdateOutcome[],
 ): string =>
   fieldUpdates.length === 0
     ? ''
-    : `[Form updates: ${fieldUpdates
-        .map(
-          ({ fieldName, status }) =>
-            `${fieldName} ${status === 'APPLIED' ? 'applied' : 'rejected, the person had edited it'}`,
-        )
-        .join('; ')}]`;
+    : doNotTranslate(
+        `[Form updates: ${fieldUpdates.map(describeFieldUpdate).join('; ')}]`,
+      );
 
 export const useFormFlashChat = () => {
   const { t } = useLingui();

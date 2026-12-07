@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { type FormFlashChatIntegration } from '@/form-flash-chat/types/FormFlashChatIntegration';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -33,23 +34,27 @@ export const buildValidationRuleFormFlashChatIntegration = ({
     {
       name: 'expression',
       label: t`Condition`,
-      description:
+      description: doNotTranslate(
         'Must be true for a record to be saved. A write that makes it false is rejected.',
+      ),
       type: 'TEXT',
       isNullable: false,
     },
     {
       name: 'message',
       label: t`Message`,
-      description: 'What people see when the condition is false.',
+      description: doNotTranslate(
+        'What people see when the condition is false.',
+      ),
       type: 'TEXT',
       isNullable: false,
     },
     {
       name: 'errorFieldMetadataId',
       label: t`Show on`,
-      description:
+      description: doNotTranslate(
         'Field the message shows on; null shows it on the whole record.',
+      ),
       type: 'SELECT',
       isNullable: true,
       options: getValidationRuleErrorFields({

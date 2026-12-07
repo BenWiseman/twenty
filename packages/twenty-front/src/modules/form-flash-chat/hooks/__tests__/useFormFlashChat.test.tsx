@@ -17,14 +17,16 @@ jest.mock('@apollo/client/react', () => ({
 }));
 
 const buildDeferred = <TValue,>() => {
-  let resolve: (value: TValue) => void = () => {};
-  let reject: (error: unknown) => void = () => {};
-  const promise = new Promise<TValue>((resolvePromise, rejectPromise) => {
-    resolve = resolvePromise;
-    reject = rejectPromise;
+  const settlers: {
+    resolve: (value: TValue) => void;
+    reject: (error: unknown) => void;
+  } = { resolve: () => {}, reject: () => {} };
+  const promise = new Promise<TValue>((resolve, reject) => {
+    settlers.resolve = resolve;
+    settlers.reject = reject;
   });
 
-  return { promise, resolve, reject };
+  return { promise, resolve: settlers.resolve, reject: settlers.reject };
 };
 
 const buildIntegration = ({

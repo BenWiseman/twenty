@@ -12,7 +12,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { AppNavigatorProvider } from '@/app/components/AppNavigatorProvider';
 import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
-import { getMainSurfaceRouteObjects } from '@/app/routing/utils/getMainSurfaceRouteObjects';
+import { createMainLayoutRouteObjects } from '@/app/routing/utils/createMainLayoutRouteObjects';
 import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSidePanel';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
@@ -136,7 +136,7 @@ const renderMainSurfaceInDataRouter = (initialEntry: string) => {
         children: [
           {
             element: <MainAppLayoutWithSidePanel />,
-            children: getMainSurfaceRouteObjects(routeObjects),
+            children: createMainLayoutRouteObjects(routeObjects),
           },
         ],
       },

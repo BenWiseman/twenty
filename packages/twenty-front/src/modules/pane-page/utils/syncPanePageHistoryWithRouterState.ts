@@ -11,7 +11,7 @@ import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePa
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
-import { setContextStoreEntryIdsFromPanePageIds } from '@/pane-page/utils/setContextStoreEntryIdsFromPanePageIds';
+import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
@@ -89,7 +89,7 @@ export const syncPanePageHistoryWithRouterState = ({
     store.set(focusedPanePositionState.atom, 'first');
   }
 
-  setContextStoreEntryIdsFromPanePageIds({
+  setPanePagePointers({
     store,
     panePageIds: nextPanePageIds,
   });

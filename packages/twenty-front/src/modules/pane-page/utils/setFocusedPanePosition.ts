@@ -5,7 +5,7 @@ import { focusedPanePositionState } from '@/pane-page/states/focusedPanePosition
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
-import { setContextStoreEntryIdsFromPanePageIds } from '@/pane-page/utils/setContextStoreEntryIdsFromPanePageIds';
+import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 
 export const setFocusedPanePosition = ({
   store,
@@ -28,7 +28,7 @@ export const setFocusedPanePosition = ({
     return;
   }
 
-  setContextStoreEntryIdsFromPanePageIds({
+  setPanePagePointers({
     store,
     panePageIds: currentPanePageHistoryEntry.panePageIds,
   });

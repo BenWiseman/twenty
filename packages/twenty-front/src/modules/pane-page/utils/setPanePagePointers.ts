@@ -5,7 +5,7 @@ import { focusedPanePositionState } from '@/pane-page/states/focusedPanePosition
 import { type PanePageIds } from '@/pane-page/types/PanePageIds';
 import { getPanePagePointers } from '@/pane-page/utils/getPanePagePointers';
 
-export const setContextStoreEntryIdsFromPanePageIds = ({
+export const setPanePagePointers = ({
   store,
   panePageIds,
 }: {

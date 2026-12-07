@@ -9,6 +9,7 @@ export const DEFAULT_CONTEXT_STORE_ENTRY: ContextStoreEntry = {
   currentViewType: null,
   filterGroups: [],
   filters: [],
+  loadedRecordIndexViewKey: undefined,
   numberOfSelectedRecords: 0,
   recordIdsInSelectionOrder: [],
   recordShowParentView: undefined,

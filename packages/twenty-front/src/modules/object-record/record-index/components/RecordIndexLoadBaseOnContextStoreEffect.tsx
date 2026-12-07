@@ -1,10 +1,12 @@
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { contextStoreLoadedRecordIndexViewKeyComponentState } from '@/context-store/states/contextStoreLoadedRecordIndexViewKeyComponentState';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
+import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export const RecordIndexLoadBaseOnContextStoreEffect = () => {
@@ -13,7 +15,11 @@ export const RecordIndexLoadBaseOnContextStoreEffect = () => {
     contextStoreCurrentViewIdComponentState,
   );
 
-  const [loadedViewKey, setLoadedViewKey] = useState<string | undefined>();
+  // Kept per page so a list that is mounted again for the same page keeps its unsaved filters and sorts
+  const [
+    contextStoreLoadedRecordIndexViewKey,
+    setContextStoreLoadedRecordIndexViewKey,
+  ] = useAtomComponentState(contextStoreLoadedRecordIndexViewKeyComponentState);
 
   const view = useAtomFamilySelectorValue(viewFromViewIdFamilySelector, {
     viewId: contextStoreCurrentViewId ?? '',
@@ -33,7 +39,10 @@ export const RecordIndexLoadBaseOnContextStoreEffect = () => {
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
 
   useEffect(() => {
-    if (isDefined(currentViewLoadKey) && loadedViewKey === currentViewLoadKey) {
+    if (
+      isDefined(currentViewLoadKey) &&
+      contextStoreLoadedRecordIndexViewKey === currentViewLoadKey
+    ) {
       return;
     }
 
@@ -43,13 +52,14 @@ export const RecordIndexLoadBaseOnContextStoreEffect = () => {
 
     if (isDefined(view)) {
       loadRecordIndexStates(view, objectMetadataItem);
-      setLoadedViewKey(currentViewLoadKey);
+      setContextStoreLoadedRecordIndexViewKey(currentViewLoadKey);
     }
   }, [
     currentViewLoadKey,
     loadRecordIndexStates,
-    loadedViewKey,
+    contextStoreLoadedRecordIndexViewKey,
     objectMetadataItem,
+    setContextStoreLoadedRecordIndexViewKey,
     view,
   ]);
 

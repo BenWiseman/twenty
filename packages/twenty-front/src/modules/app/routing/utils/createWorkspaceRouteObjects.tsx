@@ -8,7 +8,6 @@ import {
   createSettingsRouteObjects,
   SettingsRouteOutlet,
 } from '@/app/components/SettingsRoutes';
-import { SPLIT_VIEW_ROUTE_PATHS } from '@/app/routing/split-view/constants/SplitViewRoutePaths';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
@@ -99,12 +98,6 @@ export const createWorkspaceRouteObjects = ({
     isAdminPageEnabled,
   });
 
-  const notFoundElement = (
-    <LazyRoute>
-      <NotFound />
-    </LazyRoute>
-  );
-
   return [
     {
       path: AppPath.GettingStarted,
@@ -190,9 +183,6 @@ export const createWorkspaceRouteObjects = ({
       ),
       handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
     },
-    // The main layout renders both panes itself, so these elements only show for a split view URL whose second pane is not a list or a record
-    { path: SPLIT_VIEW_ROUTE_PATHS.list, element: notFoundElement },
-    { path: SPLIT_VIEW_ROUTE_PATHS.record, element: notFoundElement },
     {
       path: AppPath.PageLayoutPage,
       element: (
@@ -234,6 +224,13 @@ export const createWorkspaceRouteObjects = ({
       path: AppPath.Dpa,
       element: null,
     },
-    { path: AppPath.NotFoundWildcard, element: notFoundElement },
+    {
+      path: AppPath.NotFoundWildcard,
+      element: (
+        <LazyRoute>
+          <NotFound />
+        </LazyRoute>
+      ),
+    },
   ];
 };

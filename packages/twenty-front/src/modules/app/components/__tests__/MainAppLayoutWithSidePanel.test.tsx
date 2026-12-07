@@ -14,7 +14,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { AppNavigatorProvider } from '@/app/components/AppNavigatorProvider';
 import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
-import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
+import { getMainSurfaceRouteObjects } from '@/app/routing/utils/getMainSurfaceRouteObjects';
 import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSidePanel';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { type SplitViewPaneContextValue } from '@/object-record/record-split-view/types/SplitViewPaneContextValue';
@@ -115,11 +115,6 @@ const routeObjects: WorkspaceRouteObject[] = [
     ),
     handle: { workspaceSurfaces: ['main'] },
   },
-  { path: '/objects/:objectNamePlural/split/*', element: null },
-  {
-    path: '/object/:objectNameSingular/:objectRecordId/split/*',
-    element: null,
-  },
   {
     path: '/settings/*',
     element: <div>settings page</div>,
@@ -139,10 +134,7 @@ const MainSurfaceRoutes = () =>
   useRoutes([
     {
       element: <MainAppLayoutWithSidePanel />,
-      children: getWorkspaceRouteObjectsForSurface({
-        routeObjects,
-        surface: 'main',
-      }),
+      children: getMainSurfaceRouteObjects(routeObjects),
     },
   ]);
 
@@ -154,10 +146,7 @@ const renderMainSurfaceInDataRouter = (initialEntry: string) => {
         children: [
           {
             element: <MainAppLayoutWithSidePanel />,
-            children: getWorkspaceRouteObjectsForSurface({
-              routeObjects,
-              surface: 'main',
-            }),
+            children: getMainSurfaceRouteObjects(routeObjects),
           },
         ],
       },
@@ -239,6 +228,16 @@ describe('MainAppLayoutWithSidePanel', () => {
       ]),
     );
     expect(mockProviderStats.current).toBe(2);
+  });
+
+  it('sends a split view URL whose second pane is not a list or a record to the not found page', async () => {
+    const router = renderMainSurfaceInDataRouter(
+      '/objects/companies/split/settings/profile',
+    );
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/not-found');
+    });
   });
 
   it('applies the pane rules to navigations made inside a pane, and closes the second pane', async () => {

@@ -57,6 +57,16 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 - **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
 - **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → Apps preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
 
+## Workflow actions
+
+**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. Both take a required **Connected account ID** as an ordinary text input, alongside the recipient's LinkedIn profile URL or identifier.
+
+Use the Twenty connection's `id` returned by `listConnections({ providerName: 'linkedin' })`, not its Unipile `externalAccountId`. The input accepts a fixed value or a workflow variable. An unknown or inaccessible ID fails; the action never falls back to another account.
+
+Personal accounts can only be used by a workflow running as their owner. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
+
+Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. The actions return `success` and `error` so the workflow can handle failures, and profile lookups count against the account's existing daily limit.
+
 ## Development
 
 ```bash

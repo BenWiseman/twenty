@@ -1,0 +1,79 @@
+import { t } from '@lingui/core/macro';
+
+import { type FormFlashChatIntegration } from '@/form-flash-chat/types/FormFlashChatIntegration';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type ValidationRuleFormError } from '@/validation-rules/types/ValidationRuleFormError';
+import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
+import { getValidationRuleErrorFields } from '@/validation-rules/utils/getValidationRuleErrorFields';
+import { FormFlashChatFormType } from '~/generated-metadata/graphql';
+
+export const buildValidationRuleFormFlashChatIntegration = ({
+  objectMetadataItem,
+  values,
+  validationErrors,
+  onUpdate,
+}: {
+  objectMetadataItem: Pick<
+    EnrichedObjectMetadataItem,
+    'nameSingular' | 'labelSingular' | 'fields'
+  >;
+  values: ValidationRuleFormValues;
+  validationErrors: ValidationRuleFormError[];
+  onUpdate: (update: Partial<ValidationRuleFormValues>) => void;
+}): FormFlashChatIntegration => ({
+  formType: FormFlashChatFormType.VALIDATION_RULE,
+  editableFields: [
+    { name: 'name', label: t`Name`, type: 'TEXT', isNullable: false },
+    {
+      name: 'description',
+      label: t`Description`,
+      type: 'TEXT',
+      isNullable: true,
+    },
+    {
+      name: 'expression',
+      label: t`Condition`,
+      description:
+        'Must be true for a record to be saved. A write that makes it false is rejected.',
+      type: 'TEXT',
+      isNullable: false,
+    },
+    {
+      name: 'message',
+      label: t`Message`,
+      description: 'What people see when the condition is false.',
+      type: 'TEXT',
+      isNullable: false,
+    },
+    {
+      name: 'errorFieldMetadataId',
+      label: t`Show on`,
+      description:
+        'Field the message shows on; null shows it on the whole record.',
+      type: 'SELECT',
+      isNullable: true,
+      options: getValidationRuleErrorFields({
+        objectMetadataItem,
+        errorFieldMetadataId: values.errorFieldMetadataId,
+      }).map(({ id, label }) => ({ value: id, label })),
+    },
+  ],
+  values: {
+    name: values.name,
+    description: values.description,
+    expression: values.expression,
+    message: values.message,
+    errorFieldMetadataId: values.errorFieldMetadataId,
+  },
+  validationErrors,
+  context: {
+    object: {
+      nameSingular: objectMetadataItem.nameSingular,
+      label: objectMetadataItem.labelSingular,
+    },
+    fields: objectMetadataItem.fields
+      .filter((field) => field.isActive && !field.isSystem)
+      .map(({ name, label, type }) => ({ name, label, type })),
+  },
+  onUpdate: (update) => onUpdate(update as Partial<ValidationRuleFormValues>),
+});

@@ -3033,6 +3033,21 @@ export type FormFieldConfiguration = {
   fieldMetadataId: Scalars['String']['output'];
 };
 
+export enum FormFlashChatFormType {
+  VALIDATION_RULE = 'VALIDATION_RULE'
+}
+
+export type FormFlashChatResult = {
+  __typename?: 'FormFlashChatResult';
+  error?: Maybe<Scalars['String']['output']>;
+  formUpdate: Scalars['JSON']['output'];
+  object?: Maybe<Scalars['JSON']['output']>;
+  runId: Scalars['UUID']['output'];
+  success: Scalars['Boolean']['output'];
+  text?: Maybe<Scalars['String']['output']>;
+  usage: AiRunUsage;
+};
+
 export type FrontComponent = {
   __typename?: 'FrontComponent';
   applicationFunctionsBaseUrl?: Maybe<Scalars['String']['output']>;
@@ -4091,6 +4106,7 @@ export type Mutation = {
   rotateApplicationRegistrationClientSecret: RotateClientSecret;
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
+  runFormFlashChat: FormFlashChatResult;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
@@ -5173,6 +5189,11 @@ export type MutationRunAgentArgs = {
 
 export type MutationRunApplicationHealthCheckArgs = {
   applicationId: Scalars['UUID']['input'];
+};
+
+
+export type MutationRunFormFlashChatArgs = {
+  input: RunFormFlashChatInput;
 };
 
 
@@ -7554,6 +7575,14 @@ export type RunAgentResult = {
 export type RunAgentThreadInput = {
   key: Scalars['String']['input'];
   title?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type RunFormFlashChatInput = {
+  form: Scalars['JSON']['input'];
+  formType: FormFlashChatFormType;
+  messages: Array<RunAgentMessageInput>;
+  modelId?: InputMaybe<Scalars['String']['input']>;
+  runId: Scalars['UUID']['input'];
 };
 
 export type SsoConnection = {

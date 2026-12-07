@@ -1,0 +1,40 @@
+import { t } from '@lingui/core/macro';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
+import {
+  compileValidationRuleExpression,
+  isNonEmptyString,
+} from 'twenty-shared/utils';
+
+import { type ValidationRuleFormError } from '@/validation-rules/types/ValidationRuleFormError';
+import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
+import { getValidationRuleErrorMessage } from '@/validation-rules/utils/getValidationRuleErrorMessage';
+
+export const getValidationRuleFormErrors = ({
+  values,
+  fields,
+}: {
+  values: ValidationRuleFormValues;
+  fields: ExpressionFieldDescriptor[];
+}): ValidationRuleFormError[] => {
+  const compilationResult = compileValidationRuleExpression({
+    expression: values.expression,
+    fields,
+  });
+
+  return [
+    ...(isNonEmptyString(values.name.trim())
+      ? []
+      : [{ field: 'name', message: t`Name is required` }]),
+    ...(isNonEmptyString(values.message.trim())
+      ? []
+      : [{ field: 'message', message: t`Message is required` }]),
+    ...(compilationResult.isValid
+      ? []
+      : [
+          {
+            field: 'expression',
+            message: getValidationRuleErrorMessage(compilationResult),
+          },
+        ]),
+  ];
+};

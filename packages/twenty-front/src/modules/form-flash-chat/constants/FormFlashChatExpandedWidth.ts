@@ -1,0 +1,1 @@
+export const FORM_FLASH_CHAT_EXPANDED_WIDTH = '384px';

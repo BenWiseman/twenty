@@ -1889,6 +1889,19 @@ export interface FormFieldConfiguration {
     __typename: 'FormFieldConfiguration'
 }
 
+export type FormFlashChatFormType = 'VALIDATION_RULE'
+
+export interface FormFlashChatResult {
+    error?: Scalars['String']
+    formUpdate: Scalars['JSON']
+    object?: Scalars['JSON']
+    runId: Scalars['UUID']
+    success: Scalars['Boolean']
+    text?: Scalars['String']
+    usage: AiRunUsage
+    __typename: 'FormFlashChatResult'
+}
+
 export interface FrontComponent {
     applicationFunctionsBaseUrl?: Scalars['String']
     applicationGrantedCapabilities?: Scalars['String'][]
@@ -2747,6 +2760,7 @@ export interface Mutation {
     rotateApplicationRegistrationClientSecret: RotateClientSecret
     runAgent: RunAgentResult
     runApplicationHealthCheck?: ApplicationHealthCheckResult
+    runFormFlashChat: FormFlashChatResult
     runMyApplicationHealthCheck?: ApplicationHealthCheckResult
     saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess
     sendAppChannelMessage: SendAppChannelMessageOutput
@@ -6950,6 +6964,18 @@ export interface FormFieldConfigurationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface FormFlashChatResultGenqlSelection{
+    error?: boolean | number
+    formUpdate?: boolean | number
+    object?: boolean | number
+    runId?: boolean | number
+    success?: boolean | number
+    text?: boolean | number
+    usage?: AiRunUsageGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface FrontComponentGenqlSelection{
     applicationFunctionsBaseUrl?: boolean | number
     applicationGrantedCapabilities?: boolean | number
@@ -7845,6 +7871,7 @@ export interface MutationGenqlSelection{
     rotateApplicationRegistrationClientSecret?: (RotateClientSecretGenqlSelection & { __args: {id: Scalars['String']} })
     runAgent?: (RunAgentResultGenqlSelection & { __args: {input: RunAgentInput} })
     runApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
+    runFormFlashChat?: (FormFlashChatResultGenqlSelection & { __args: {input: RunFormFlashChatInput} })
     runMyApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     saveImapSmtpCaldavAccount?: (ImapSmtpCaldavConnectionSuccessGenqlSelection & { __args: {connectionParameters: EmailAccountConnectionParameters, handle: Scalars['String'], id?: (Scalars['UUID'] | null)} })
     sendAppChannelMessage?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: SendAppChannelMessageInput} })
@@ -8975,6 +9002,8 @@ export interface RunAgentResultGenqlSelection{
 }
 
 export interface RunAgentThreadInput {key: Scalars['String'],title?: (Scalars['String'] | null)}
+
+export interface RunFormFlashChatInput {form: Scalars['JSON'],formType: FormFlashChatFormType,messages: RunAgentMessageInput[],modelId?: (Scalars['String'] | null),runId: Scalars['UUID']}
 
 export interface SSOConnectionGenqlSelection{
     id?: boolean | number
@@ -11718,6 +11747,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const FormFlashChatResult_possibleTypes: string[] = ['FormFlashChatResult']
+    export const isFormFlashChatResult = (obj?: { __typename?: any } | null): obj is FormFlashChatResult => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isFormFlashChatResult"')
+      return FormFlashChatResult_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const FrontComponent_possibleTypes: string[] = ['FrontComponent']
     export const isFrontComponent = (obj?: { __typename?: any } | null): obj is FrontComponent => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isFrontComponent"')
@@ -13988,6 +14025,10 @@ export const enumFileFolder = {
    Source: 'Source' as const,
    Workflow: 'Workflow' as const,
    WorkspaceDataExport: 'WorkspaceDataExport' as const
+}
+
+export const enumFormFlashChatFormType = {
+   VALIDATION_RULE: 'VALIDATION_RULE' as const
 }
 
 export const enumGettingStartedStepActionKey = {

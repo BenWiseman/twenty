@@ -2882,6 +2882,20 @@ type FormFieldConfiguration {
   fieldMetadataId: String!
 }
 
+enum FormFlashChatFormType {
+  VALIDATION_RULE
+}
+
+type FormFlashChatResult {
+  error: String
+  formUpdate: JSON!
+  object: JSON
+  runId: UUID!
+  success: Boolean!
+  text: String
+  usage: AiRunUsage!
+}
+
 type FrontComponent {
   applicationFunctionsBaseUrl: String
   applicationGrantedCapabilities: [String!]
@@ -3894,6 +3908,7 @@ type Mutation {
   rotateApplicationRegistrationClientSecret(id: String!): RotateClientSecret!
   runAgent(input: RunAgentInput!): RunAgentResult!
   runApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
+  runFormFlashChat(input: RunFormFlashChatInput!): FormFlashChatResult!
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
@@ -5139,6 +5154,14 @@ type RunAgentResult {
 input RunAgentThreadInput {
   key: String!
   title: String
+}
+
+input RunFormFlashChatInput {
+  form: JSON!
+  formType: FormFlashChatFormType!
+  messages: [RunAgentMessageInput!]!
+  modelId: String
+  runId: UUID!
 }
 
 type SSOConnection {

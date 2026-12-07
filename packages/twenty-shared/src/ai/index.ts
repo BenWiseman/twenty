@@ -70,6 +70,7 @@ export { ToolCategory } from './constants/tool-category.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
+export { formFlashChatFormSchema } from './schemas/form-flash-chat-form-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
 export type { AgentChatInboxAction } from './types/AgentChatInboxAction';
@@ -130,6 +131,11 @@ export type {
   ExtendedUIMessage,
 } from './types/ExtendedUIMessage';
 export type { ExtendedUIMessagePart } from './types/ExtendedUIMessagePart';
+export type {
+  FormFlashChatForm,
+  FormFlashChatEditableField,
+  FormFlashChatValidationError,
+} from './types/FormFlashChatForm';
 export type { LegacyInboxObjectName } from './types/LegacyInboxObjectName';
 export type { ModelConfiguration } from './types/ModelConfiguration';
 export type { PersonalInboxViewPresetFilter } from './types/PersonalInboxViewPresetFilter';

@@ -16,6 +16,7 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
 import { type GenerateInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/generate.input';
 import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
+import { type AgentRunRestrictedToolset } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-restricted-toolset.type';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
 import { parseAgentInputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/parse-agent-input-or-throw.util';
 import { readGeneratedOutputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-generated-output-or-throw.util';
@@ -57,6 +58,7 @@ export class AiGenerateService {
     callerApplication,
     callerApiKey,
     input,
+    restrictedToolset,
   }: {
     workspace: FlatWorkspace;
     requestUserWorkspaceId: string | null;
@@ -64,6 +66,7 @@ export class AiGenerateService {
     callerApplication?: FlatApplication;
     callerApiKey?: FlatApiKey;
     input: GenerateInputDTO;
+    restrictedToolset?: AgentRunRestrictedToolset;
   }): Promise<GenerateResult> {
     const messages = resolveRunAgentMessagesOrThrow({ input: input.input });
     const jsonFields = parseAgentInputOrThrow({
@@ -145,6 +148,7 @@ export class AiGenerateService {
         },
         streamChannelId,
         abortSignal,
+        restrictedToolset,
       });
 
     // only a followed run has an id its caller knows before it ends, so only it can be stopped

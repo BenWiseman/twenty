@@ -45,6 +45,7 @@ import {
 import { RunAgentAttachmentService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/run-agent-attachment.service';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
+import { type AgentRunRestrictedToolset } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-restricted-toolset.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { type AgentToolLoadingStrategy } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-tool-loading-strategy.type';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
@@ -81,6 +82,7 @@ type AgentRunTurnInput = {
   threadId?: string;
   executionContext: AgentRunExecutionContext;
   toolLoadingStrategy?: AgentToolLoadingStrategy;
+  restrictedToolset?: AgentRunRestrictedToolset;
   abortSignal?: AbortSignal;
 };
 
@@ -133,6 +135,7 @@ export class AgentRunTurnService {
     priorMessages = [],
     pausingTools = {},
     canAskHumans = false,
+    restrictedToolset,
     abortSignal,
   }: AgentRunTurnInput): Promise<StartedAgentRunTurn> {
     if (!isNonEmptyArray(messages) && !isNonEmptyArray(priorMessages)) {
@@ -143,6 +146,25 @@ export class AgentRunTurnService {
     }
 
     assertAgentResponseFormatHasOutputFieldsOrThrow(responseFormat);
+
+    const nativeToolOptions = {
+      webSearch: persona.modelConfiguration?.webSearch?.enabled ?? false,
+      twitterSearch:
+        persona.modelConfiguration?.twitterSearch?.enabled ?? false,
+    };
+
+    if (
+      isDefined(restrictedToolset) &&
+      (canAskHumans ||
+        isNonEmptyArray(Object.keys(pausingTools)) ||
+        nativeToolOptions.webSearch ||
+        nativeToolOptions.twitterSearch)
+    ) {
+      throw new AiException(
+        'A restricted toolset cannot be combined with other tools',
+        AiExceptionCode.INVALID_AGENT_INPUT,
+      );
+    }
 
     const { userWorkspaceId } = executionContext;
     const spenders = buildSpenders({ persona, executionContext });
@@ -162,14 +184,17 @@ export class AgentRunTurnService {
       threadId,
       executionContext,
       toolLoadingStrategy,
+      restrictedToolNames: restrictedToolset?.registryToolNames,
     });
+    const extraTools = restrictedToolset?.extraTools ?? {};
 
     const hasTools =
       registryAccess.type !== 'none' ||
+      isNonEmptyArray(Object.keys(extraTools)) ||
       canAskHumans ||
       isNonEmptyArray(Object.keys(pausingTools)) ||
-      (persona.modelConfiguration?.webSearch?.enabled ?? false) ||
-      (persona.modelConfiguration?.twitterSearch?.enabled ?? false);
+      nativeToolOptions.webSearch ||
+      nativeToolOptions.twitterSearch;
 
     if (!isDefined(workspace)) {
       throw new AiException(
@@ -187,16 +212,13 @@ export class AgentRunTurnService {
       modelId: persona.modelId,
       toolset: {
         registryAccess,
-        nativeToolOptions: {
-          webSearch: persona.modelConfiguration?.webSearch?.enabled ?? false,
-          twitterSearch:
-            persona.modelConfiguration?.twitterSearch?.enabled ?? false,
-        },
+        nativeToolOptions,
         pausingTools: {
           ...pausingTools,
           ...(canAskHumans ? createHumanInputTools() : {}),
         },
         canProposeToolCalls: canAskHumans,
+        extraTools,
       },
       buildContext: async ({ modelConfig, toolset }) => ({
         systemPrompt: `${baseSystemPrompt}\n\n${persona.instructions}${
@@ -481,22 +503,23 @@ export class AgentRunTurnService {
     threadId,
     executionContext: { authContext, actorMetadata },
     toolLoadingStrategy,
+    restrictedToolNames,
   }: Pick<
     Required<AgentRunTurnInput>,
     'persona' | 'workspaceId' | 'executionContext' | 'toolLoadingStrategy'
   > &
-    Pick<AgentRunTurnInput, 'threadId'>): Promise<AgentRegistryAccess> {
-    const runAuthContext =
-      await this.agentRunPersonaService.resolveRunAuthContext({
-        workspaceId,
-        persona,
-        authContext,
-      });
+    Pick<AgentRunTurnInput, 'threadId'> & {
+      restrictedToolNames?: readonly string[];
+    }): Promise<AgentRegistryAccess> {
+    const runAuthContext = isDefined(restrictedToolNames)
+      ? authContext
+      : await this.agentRunPersonaService.resolveRunAuthContext({
+          workspaceId,
+          persona,
+          authContext,
+        });
 
-    if (
-      !isDefined(runAuthContext) ||
-      !isDefined(persona.permissions.explicitObjectGrants)
-    ) {
+    if (!isDefined(runAuthContext)) {
       return { type: 'none' };
     }
 
@@ -518,7 +541,22 @@ export class AgentRunTurnService {
           }
         : {}),
     };
-    const isScoped = isDefined(persona.permissions.scope);
+
+    if (isDefined(restrictedToolNames)) {
+      return {
+        type: 'allowlisted',
+        toolContext,
+        toolNames: restrictedToolNames,
+      };
+    }
+
+    const { explicitObjectGrants, scope } = persona.permissions;
+
+    if (!isDefined(explicitObjectGrants)) {
+      return { type: 'none' };
+    }
+
+    const isScoped = isDefined(scope);
 
     // open-ended agents reach too many tools to send them all; a few granted ones are cheaper sent than learned
     return toolLoadingStrategy === 'lazy' && !isScoped
@@ -530,7 +568,7 @@ export class AgentRunTurnService {
       : {
           type: 'granted',
           toolContext,
-          explicitObjectGrants: persona.permissions.explicitObjectGrants,
+          explicitObjectGrants,
           categories: PRELOADED_AGENT_REGISTRY_TOOL_CATEGORIES,
           isToolOffered: ({ name, category }) =>
             !isScoped ||

@@ -1,3 +1,5 @@
+import { styled } from '@linaria/react';
+
 import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
 import { SettingsSecondaryBar } from '@/settings/components/layout/SettingsSecondaryBar';
 import { SidePanelPageTitleSyncEffect } from '@/side-panel/components/SidePanelPageTitleSyncEffect';
@@ -11,6 +13,14 @@ import { useId, type JSX, type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
+const StyledFloatingContentAnchor = styled.div`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+`;
+
 type SettingsPageLayoutProps = {
   links: BreadcrumbProps['links'];
   title?: ReactNode;
@@ -18,6 +28,7 @@ type SettingsPageLayoutProps = {
   icon?: ReactNode;
   actionButton?: ReactNode;
   secondaryBar?: ReactNode;
+  floatingContent?: ReactNode;
   children: ReactNode;
   tag?: JSX.Element;
   titleColor?: string;
@@ -30,6 +41,7 @@ export const SettingsPageLayout = ({
   icon,
   actionButton,
   secondaryBar,
+  floatingContent,
   children,
   tag,
   titleColor,
@@ -97,7 +109,14 @@ export const SettingsPageLayout = ({
           ) : undefined
         }
       >
-        {children}
+        {isDefined(floatingContent) ? (
+          <StyledFloatingContentAnchor>
+            {children}
+            {floatingContent}
+          </StyledFloatingContentAnchor>
+        ) : (
+          children
+        )}
       </PageCardLayout>
     </>
   );

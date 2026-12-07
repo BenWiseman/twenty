@@ -6,7 +6,7 @@ import { useRecordIndexContextOrThrow } from '@/object-record/record-index/conte
 import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
-import { RecordListRowAvatarOrCheckbox } from '@/object-record/record-list/components/RecordListRowAvatarOrCheckbox';
+import { RecordListRowAvatar } from '@/object-record/record-list/components/RecordListRowAvatar';
 import { RecordListRowField } from '@/object-record/record-list/components/RecordListRowField';
 import { RecordListRowPinnedCommands } from '@/object-record/record-list/components/RecordListRowPinnedCommands';
 import { RecordListRowSecondLineFields } from '@/object-record/record-list/components/RecordListRowSecondLineFields';
@@ -42,6 +42,7 @@ import {
 } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Chip } from 'twenty-ui/primitives/data-display';
+import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
@@ -58,15 +59,32 @@ const StyledRowContainer = styled.div<{ $isCompact: boolean }>`
   &[data-selected='true'] > div {
     background: ${themeCssVariables.accent.quaternary};
   }
+`;
 
-  &:hover,
-  &[data-selected='true'],
-  &:has(.record-list-row-checkbox :focus-visible) {
-    .record-list-row-avatar-or-checkbox > :not(.record-list-row-checkbox) {
+const StyledSelectionCheckboxContainer = styled.div`
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+`;
+
+const StyledLeadingSlot = styled.div`
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  height: calc(${themeCssVariables.icon.size.sm} * 1px);
+  justify-content: center;
+  position: relative;
+  width: calc(${themeCssVariables.icon.size.sm} * 1px);
+
+  ${StyledRowContainer}:hover &,
+  ${StyledRowContainer}[data-selected='true'] &,
+  &:has(:focus-visible) {
+    > :not(${StyledSelectionCheckboxContainer}) {
       visibility: hidden;
     }
 
-    .record-list-row-checkbox {
+    > ${StyledSelectionCheckboxContainer} {
       opacity: 1;
       pointer-events: auto;
     }
@@ -346,10 +364,24 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
   const title = (
     <StyledTitleContainer>
-      <RecordListRowAvatarOrCheckbox
-        record={recordStore}
-        isSelected={isRecordSelected}
-      />
+      <StyledLeadingSlot>
+        <RecordListRowAvatar record={recordStore} />
+        <StyledSelectionCheckboxContainer
+          onClick={(event) => event.stopPropagation()}
+        >
+          <Checkbox
+            hoverable
+            checked={isRecordSelected}
+            aria-label={t`Select row`}
+            onClick={(event) =>
+              toggleRecordSelection({
+                recordId,
+                shouldSelectRange: event.shiftKey,
+              })
+            }
+          />
+        </StyledSelectionCheckboxContainer>
+      </StyledLeadingSlot>
       <StyledRecordChipContainer>
         <RecordChip
           objectNameSingular={objectNameSingular}

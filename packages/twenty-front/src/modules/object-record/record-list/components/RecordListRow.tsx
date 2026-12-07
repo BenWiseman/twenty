@@ -349,9 +349,6 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
       <RecordListRowAvatarOrCheckbox
         record={recordStore}
         isSelected={isRecordSelected}
-        onSelectionToggle={({ shouldSelectRange }) =>
-          toggleRecordSelection({ recordId, shouldSelectRange })
-        }
       />
       <StyledRecordChipContainer>
         <RecordChip

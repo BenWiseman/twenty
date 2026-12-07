@@ -2805,6 +2805,7 @@ export enum FeatureFlagKey {
   IS_LOOKUP_COLUMNS_ENABLED = 'IS_LOOKUP_COLUMNS_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
+  IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
   IS_PRIVATE_RECORDS_ENABLED = 'IS_PRIVATE_RECORDS_ENABLED',
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
@@ -3829,6 +3830,18 @@ export enum MetadataEventAction {
   UPDATED = 'UPDATED'
 }
 
+export type MetadataShareDto = {
+  __typename?: 'MetadataShareDTO';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['UUID']['output'];
+  sharedWithUserWorkspaceId: Scalars['UUID']['output'];
+};
+
+export type MetadataSharingDto = {
+  __typename?: 'MetadataSharingDTO';
+  shares: Array<MetadataShareDto>;
+};
+
 export type MetadataTranslation = {
   __typename?: 'MetadataTranslation';
   canonicalValue: Scalars['String']['output'];
@@ -4079,6 +4092,7 @@ export type Mutation = {
   refreshEnterpriseValidityToken: Scalars['Boolean']['output'];
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDto;
   removeAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
+  removeMetadataShare: MetadataSharingDto;
   removeQueryFromEventStream: Scalars['Boolean']['output'];
   removeRecordShare: RecordSharingDto;
   removeRoleFromAgent: Scalars['Boolean']['output'];
@@ -4120,6 +4134,7 @@ export type Mutation = {
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
   setEnterpriseKey: EnterpriseLicenseInfoDto;
+  setMetadataShare: MetadataSharingDto;
   setRecordPrivate: RecordSharingDto;
   setRecordShare: RecordSharingDto;
   setResourceCreditSubscriptionPrice: BillingUpdate;
@@ -5073,6 +5088,12 @@ export type MutationRemoveAgentChatMessageReactionArgs = {
 };
 
 
+export type MutationRemoveMetadataShareArgs = {
+  metadata: ShareableMetadataInput;
+  sharedWithUserWorkspaceId: Scalars['UUID']['input'];
+};
+
+
 export type MutationRemoveQueryFromEventStreamArgs = {
   input: RemoveQueryFromEventStreamInput;
 };
@@ -5275,6 +5296,12 @@ export type MutationSetBillingPartnerCodeArgs = {
 
 export type MutationSetEnterpriseKeyArgs = {
   enterpriseKey: Scalars['String']['input'];
+};
+
+
+export type MutationSetMetadataShareArgs = {
+  metadata: ShareableMetadataInput;
+  sharedWithUserWorkspaceId: Scalars['UUID']['input'];
 };
 
 
@@ -6597,6 +6624,7 @@ export type Query = {
   mcpServer?: Maybe<McpServer>;
   mcpServers: Array<McpServer>;
   messageSuppressions: MessageSuppressionList;
+  metadataSharing: MetadataSharingDto;
   metadataTranslations: Array<MetadataTranslation>;
   minimalMetadata: MinimalMetadata;
   mostlyEmptyFieldMetadataIds: Array<Scalars['UUID']['output']>;
@@ -7098,6 +7126,11 @@ export type QueryMcpServerArgs = {
 
 export type QueryMessageSuppressionsArgs = {
   input: FindMessageSuppressionsInput;
+};
+
+
+export type QueryMetadataSharingArgs = {
+  metadata: ShareableMetadataInput;
 };
 
 
@@ -7801,6 +7834,15 @@ export type SetupSso = {
   status: SsoIdentityProviderStatus;
   type: IdentityProviderType;
 };
+
+export type ShareableMetadataInput = {
+  metadataId: Scalars['UUID']['input'];
+  metadataName: ShareableMetadataName;
+};
+
+export enum ShareableMetadataName {
+  WORKFLOW = 'WORKFLOW'
+}
 
 export type SignUp = {
   __typename?: 'SignUp';

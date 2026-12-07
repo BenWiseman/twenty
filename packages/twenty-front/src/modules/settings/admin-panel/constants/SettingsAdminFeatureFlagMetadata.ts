@@ -106,4 +106,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`AI on settings forms`,
     description: msg`Show a floating AI input on settings forms that fills the fields for you to review and save.`,
   },
+  [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
+    label: msg`Metadata sharing`,
+    description: msg`Let creators share their private workflows with other members.`,
+  },
 };

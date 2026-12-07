@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -12,6 +13,7 @@ import { FORM_FLASH_CHAT_Z_INDEX } from '@/form-flash-chat/constants/FormFlashCh
 import { useFormFlashChat } from '@/form-flash-chat/hooks/useFormFlashChat';
 import { type FormFlashChatIntegration } from '@/form-flash-chat/types/FormFlashChatIntegration';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 const StyledContainer = styled.div`
   align-items: center;
@@ -34,10 +36,13 @@ type FormFlashChatProps = {
 
 export const FormFlashChat = ({ integration }: FormFlashChatProps) => {
   const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
+  const isFormFlashChatEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_FORM_FLASH_CHAT_ENABLED,
+  );
   const { reply, isRunning, sendMessage, stop, dismissReply } =
     useFormFlashChat();
 
-  if (!hasAiPermission) {
+  if (!hasAiPermission || !isFormFlashChatEnabled) {
     return null;
   }
 

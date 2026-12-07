@@ -7,6 +7,7 @@ import {
 import { Args, Mutation } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
@@ -37,6 +38,7 @@ import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai
       application: false,
     },
     requiredPermissionFlags: [PermissionFlagType.AI],
+    requiredFeatureFlags: [FeatureFlagKey.IS_FORM_FLASH_CHAT_ENABLED],
   }),
 )
 @UseInterceptors(AiGraphqlApiExceptionInterceptor)

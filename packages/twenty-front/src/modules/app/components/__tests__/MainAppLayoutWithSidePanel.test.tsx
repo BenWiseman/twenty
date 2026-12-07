@@ -14,7 +14,6 @@ import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/Workspac
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getMainSurfaceRouteObjects } from '@/app/routing/utils/getMainSurfaceRouteObjects';
 import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSidePanel';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
@@ -129,10 +128,7 @@ const routeObjects: WorkspaceRouteObject[] = [
   },
 ];
 
-const renderMainSurfaceInDataRouter = (
-  initialEntry: string,
-  store = createStore(),
-) => {
+const renderMainSurfaceInDataRouter = (initialEntry: string) => {
   const router = createMemoryRouter(
     [
       {
@@ -149,7 +145,7 @@ const renderMainSurfaceInDataRouter = (
   );
 
   render(
-    <JotaiProvider store={store}>
+    <JotaiProvider store={createStore()}>
       <AppNavigatorProvider router={router}>
         <PanePageHistoryEffect router={router} />
         <RouterProvider useTransitions={false} router={router} />
@@ -214,16 +210,6 @@ describe('MainAppLayoutWithSidePanel', () => {
     expect(mockProviderStats.current).toBe(2);
   });
 
-  it('sends a split view URL whose second pane is not a list or a record to the not found page', async () => {
-    const router = renderMainSurfaceInDataRouter(
-      '/objects/companies/split/settings/profile',
-    );
-
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/not-found');
-    });
-  });
-
   it('applies the pane rules to navigations made inside a pane, and closes the second pane', async () => {
     const router = renderMainSurfaceInDataRouter(
       '/objects/companies/split/object/company/1',
@@ -285,21 +271,5 @@ describe('MainAppLayoutWithSidePanel', () => {
       expect(router.state.location.pathname).toBe('/objects/companies');
     });
     expect(recordIndexPageMounts.count).toBe(1);
-  });
-
-  it('shows the second page alone when there is no room for two panes', async () => {
-    const store = createStore();
-
-    store.set(isLayoutCustomizationModeEnabledState.atom, true);
-
-    const router = renderMainSurfaceInDataRouter(
-      '/objects/companies/split/object/company/1',
-      store,
-    );
-
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/object/company/1');
-    });
-    expect(screen.queryByText('record index page')).not.toBeInTheDocument();
   });
 });

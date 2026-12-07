@@ -9,6 +9,7 @@ import {
   useNavigate,
   useRoutes,
 } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 
 import { AppNavigatorProvider } from '@/app/components/AppNavigatorProvider';
 import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
@@ -79,7 +80,7 @@ const PaneProbeEffect = () => {
   const splitViewPane = useContext(SplitViewPaneContext);
 
   useEffect(() => {
-    if (splitViewPane === null) {
+    if (!isDefined(splitViewPane)) {
       return;
     }
 

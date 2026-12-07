@@ -55,7 +55,7 @@ export const FormFlashChat = ({ integration }: FormFlashChatProps) => {
 
   return (
     <StyledContainer>
-      <FormFlashChatEffect integration={integration} onUnmount={stop} />
+      <FormFlashChatEffect integration={integration} />
       {shouldShowReply && (
         <FormFlashChatReplyCard reply={reply} onDismiss={dismissReply} />
       )}

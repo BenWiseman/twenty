@@ -3,50 +3,33 @@ import { useApolloClient } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
-import { useCallback, useState } from 'react';
-import { doNotTranslate } from 'twenty-shared/i18n';
+import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
 import { formFlashChatActiveRunState } from '@/form-flash-chat/states/formFlashChatActiveRunState';
 import { formFlashChatIntegrationState } from '@/form-flash-chat/states/formFlashChatIntegrationState';
-import { type FormFlashChatFieldUpdateOutcome } from '@/form-flash-chat/types/FormFlashChatFieldUpdateOutcome';
 import { type FormFlashChatReply } from '@/form-flash-chat/types/FormFlashChatReply';
 import { type FormFlashChatRun } from '@/form-flash-chat/types/FormFlashChatRun';
+import { useStopFormFlashChatRun } from '@/form-flash-chat/hooks/useStopFormFlashChatRun';
+import { describeFormFlashChatFieldUpdates } from '@/form-flash-chat/utils/describeFormFlashChatFieldUpdates';
 import { resolveFormFlashChatUpdate } from '@/form-flash-chat/utils/resolveFormFlashChatUpdate';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   RunAgentMessageRole,
   RunFormFlashChatDocument,
-  StopGenerateDocument,
   type RunAgentMessageInput,
 } from '~/generated-metadata/graphql';
 import { getErrorMessageFromApolloError } from '~/utils/get-error-message-from-apollo-error.util';
 
 const MAX_HISTORY_MESSAGES = 48;
 
-const describeFieldUpdate = ({
-  fieldName,
-  status,
-}: FormFlashChatFieldUpdateOutcome): string =>
-  status === 'APPLIED'
-    ? doNotTranslate(`${fieldName} applied`)
-    : doNotTranslate(`${fieldName} rejected, the person had edited it`);
-
-const describeFieldUpdates = (
-  fieldUpdates: FormFlashChatFieldUpdateOutcome[],
-): string =>
-  fieldUpdates.length === 0
-    ? ''
-    : doNotTranslate(
-        `[Form updates: ${fieldUpdates.map(describeFieldUpdate).join('; ')}]`,
-      );
-
 export const useFormFlashChat = () => {
   const { t } = useLingui();
   const apolloClient = useApolloClient();
   const store = useStore();
+  const stopFormFlashChatRun = useStopFormFlashChatRun();
   const isRunning = isDefined(useAtomStateValue(formFlashChatActiveRunState));
   const [reply, setReply] = useState<FormFlashChatReply | null>(null);
   const [history, setHistory] = useState<RunAgentMessageInput[]>([]);
@@ -134,7 +117,10 @@ export const useFormFlashChat = () => {
       }
 
       const replyText = result.text?.trim() ?? '';
-      const assistantContent = [replyText, describeFieldUpdates(outcomes)]
+      const assistantContent = [
+        replyText,
+        describeFormFlashChatFieldUpdates(outcomes),
+      ]
         .filter(isNonEmptyString)
         .join('\n\n');
 
@@ -164,21 +150,13 @@ export const useFormFlashChat = () => {
     }
   };
 
-  const stop = useCallback(() => {
-    const run = store.get(formFlashChatActiveRunState.atom);
+  const stop = () => {
+    const run = stopFormFlashChatRun();
 
     if (!isDefined(run)) {
       return;
     }
 
-    store.set(formFlashChatActiveRunState.atom, null);
-    run.abortController.abort();
-    apolloClient
-      .mutate({
-        mutation: StopGenerateDocument,
-        variables: { input: { runId: run.runId } },
-      })
-      .catch(() => {});
     setReply({
       runId: run.runId,
       text: '',
@@ -186,7 +164,7 @@ export const useFormFlashChat = () => {
       error: null,
       isStopped: true,
     });
-  }, [apolloClient, store]);
+  };
 
   return {
     reply,

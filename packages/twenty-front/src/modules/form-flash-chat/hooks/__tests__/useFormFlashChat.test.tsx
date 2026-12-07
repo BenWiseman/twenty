@@ -25,10 +25,13 @@ const buildDeferred = <TValue,>() => {
   return { promise, resolve, reject };
 };
 
-const buildIntegration = (
-  values: Record<string, string | null>,
+const buildIntegration = ({
+  values,
   onUpdate = jest.fn(),
-): FormFlashChatIntegration => ({
+}: {
+  values: Record<string, string | null>;
+  onUpdate?: jest.Mock;
+}): FormFlashChatIntegration => ({
   formType: FormFlashChatFormType.VALIDATION_RULE,
   editableFields: [
     { name: 'expression', label: 'Condition', type: 'TEXT', isNullable: false },
@@ -75,7 +78,13 @@ const startRun = () => {
   );
 
   return {
-    finish: (text: string, formUpdate: Record<string, string | null> = {}) =>
+    finish: ({
+      text,
+      formUpdate = {},
+    }: {
+      text: string;
+      formUpdate?: Record<string, string | null>;
+    }) =>
       act(async () => {
         runResult.resolve({
           data: {
@@ -90,10 +99,13 @@ const startRun = () => {
   };
 };
 
-const sendMessage = (
-  result: { current: ReturnType<typeof useFormFlashChat> },
-  text: string,
-) =>
+const sendMessage = ({
+  result,
+  text,
+}: {
+  result: { current: ReturnType<typeof useFormFlashChat> };
+  text: string;
+}) =>
   act(async () => {
     void result.current.sendMessage(text);
   });
@@ -112,12 +124,16 @@ describe('useFormFlashChat', () => {
     const onUpdate = jest.fn();
     const run = startRun();
     const { result } = renderFormFlashChat(
-      buildIntegration({ expression: 'a', message: 'm' }, onUpdate),
+      buildIntegration({ values: { expression: 'a', message: 'm' }, onUpdate }),
     );
 
-    await sendMessage(result, 'Require an amount');
-    await run.finish('Done.', { expression: 'isDefined(amount)' });
+    await sendMessage({ result, text: 'Require an amount' });
+    await run.finish({
+      text: 'Done.',
+      formUpdate: { expression: 'isDefined(amount)' },
+    });
 
+    expect(onUpdate).toHaveBeenCalledTimes(1);
     expect(onUpdate).toHaveBeenCalledWith({ expression: 'isDefined(amount)' });
     expect(result.current.reply).toMatchObject({
       text: 'Done.',
@@ -130,12 +146,20 @@ describe('useFormFlashChat', () => {
     const onUpdate = jest.fn();
     const run = startRun();
     const { result, editForm } = renderFormFlashChat(
-      buildIntegration({ expression: 'a', message: 'm' }, onUpdate),
+      buildIntegration({ values: { expression: 'a', message: 'm' }, onUpdate }),
     );
 
-    await sendMessage(result, 'Require an amount');
-    editForm(buildIntegration({ expression: 'typed', message: 'm' }, onUpdate));
-    await run.finish('Done.', { expression: 'isDefined(amount)' });
+    await sendMessage({ result, text: 'Require an amount' });
+    editForm(
+      buildIntegration({
+        values: { expression: 'typed', message: 'm' },
+        onUpdate,
+      }),
+    );
+    await run.finish({
+      text: 'Done.',
+      formUpdate: { expression: 'isDefined(amount)' },
+    });
 
     expect(onUpdate).not.toHaveBeenCalled();
     expect(result.current.reply).toMatchObject({
@@ -149,12 +173,15 @@ describe('useFormFlashChat', () => {
     const onUpdate = jest.fn();
     const run = startRun();
     const { result } = renderFormFlashChat(
-      buildIntegration({ expression: 'a', message: 'm' }, onUpdate),
+      buildIntegration({ values: { expression: 'a', message: 'm' }, onUpdate }),
     );
 
-    await sendMessage(result, 'Require an amount');
+    await sendMessage({ result, text: 'Require an amount' });
     act(() => result.current.stop());
-    await run.finish('Done.', { expression: 'isDefined(amount)' });
+    await run.finish({
+      text: 'Done.',
+      formUpdate: { expression: 'isDefined(amount)' },
+    });
 
     expect(findStopCall()).toBeDefined();
     expect(onUpdate).not.toHaveBeenCalled();
@@ -165,10 +192,10 @@ describe('useFormFlashChat', () => {
   it('should show the error of a failed run and free the input', async () => {
     const run = startRun();
     const { result } = renderFormFlashChat(
-      buildIntegration({ expression: 'a', message: 'm' }),
+      buildIntegration({ values: { expression: 'a', message: 'm' } }),
     );
 
-    await sendMessage(result, 'Require an amount');
+    await sendMessage({ result, text: 'Require an amount' });
     await run.fail(new Error('Network down'));
 
     expect(result.current.isRunning).toBe(false);
@@ -178,14 +205,17 @@ describe('useFormFlashChat', () => {
   it('should send the earlier exchange and its outcome with the next message', async () => {
     const firstRun = startRun();
     const { result } = renderFormFlashChat(
-      buildIntegration({ expression: 'a', message: 'm' }),
+      buildIntegration({ values: { expression: 'a', message: 'm' } }),
     );
 
-    await sendMessage(result, 'Require an amount');
-    await firstRun.finish('Done.', { expression: 'isDefined(amount)' });
+    await sendMessage({ result, text: 'Require an amount' });
+    await firstRun.finish({
+      text: 'Done.',
+      formUpdate: { expression: 'isDefined(amount)' },
+    });
 
     startRun();
-    await sendMessage(result, 'Also require a close date');
+    await sendMessage({ result, text: 'Also require a close date' });
 
     const [{ variables }] = mockMutate.mock.calls.at(-1);
 

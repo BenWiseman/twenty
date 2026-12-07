@@ -59,6 +59,7 @@ describe('createUpdateFormFieldsTool', () => {
     expect(
       await tool.execute({ expression: 'true', errorFieldMetadataId: null }),
     ).toMatchObject({ success: true });
+    expect(onUpdate).toHaveBeenCalledTimes(1);
     expect(onUpdate).toHaveBeenCalledWith({
       expression: 'true',
       errorFieldMetadataId: null,
@@ -69,6 +70,8 @@ describe('createUpdateFormFieldsTool', () => {
     const { tool, onUpdate } = buildTool();
 
     await tool.execute({ errorFieldMetadataId: '' });
+
+    expect(onUpdate).toHaveBeenCalledTimes(1);
 
     expect(onUpdate).toHaveBeenCalledWith({ errorFieldMetadataId: null });
   });

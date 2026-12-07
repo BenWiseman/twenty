@@ -497,6 +497,21 @@ export class AgentRunTurnService {
     return output;
   }
 
+  private async resolveRegistryAuthContext({
+    restrictedToolNames,
+    ...personaAuthContextInput
+  }: Parameters<AgentRunPersonaService['resolveRunAuthContext']>[0] & {
+    restrictedToolNames?: readonly string[];
+  }) {
+    if (isDefined(restrictedToolNames)) {
+      return personaAuthContextInput.authContext;
+    }
+
+    return this.agentRunPersonaService.resolveRunAuthContext(
+      personaAuthContextInput,
+    );
+  }
+
   private async buildAgentRegistryAccess({
     persona,
     workspaceId,
@@ -511,13 +526,12 @@ export class AgentRunTurnService {
     Pick<AgentRunTurnInput, 'threadId'> & {
       restrictedToolNames?: readonly string[];
     }): Promise<AgentRegistryAccess> {
-    const runAuthContext = isDefined(restrictedToolNames)
-      ? authContext
-      : await this.agentRunPersonaService.resolveRunAuthContext({
-          workspaceId,
-          persona,
-          authContext,
-        });
+    const runAuthContext = await this.resolveRegistryAuthContext({
+      workspaceId,
+      persona,
+      authContext,
+      restrictedToolNames,
+    });
 
     if (!isDefined(runAuthContext)) {
       return { type: 'none' };

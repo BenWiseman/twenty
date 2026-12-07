@@ -38,6 +38,7 @@ describe('FormFlashChatComposer', () => {
 
     await user.keyboard('{Enter}');
 
+    expect(onSend).toHaveBeenCalledTimes(1);
     expect(onSend).toHaveBeenCalledWith('Make it stricter\nplease');
     expect(getField()).toHaveValue('');
     expect(getField()).not.toHaveFocus();
@@ -104,6 +105,6 @@ describe('FormFlashChatComposer', () => {
 
     await user.click(screen.getByRole('button', { name: 'Stop response' }));
 
-    expect(onStop).toHaveBeenCalled();
+    expect(onStop).toHaveBeenCalledTimes(1);
   });
 });

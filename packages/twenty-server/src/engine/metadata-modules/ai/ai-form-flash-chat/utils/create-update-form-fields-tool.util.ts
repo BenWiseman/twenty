@@ -11,7 +11,10 @@ const buildFieldValueSchema = ({
   type,
   isNullable,
   options,
-}: FormFlashChatEditableField) => {
+}: Pick<
+  FormFlashChatEditableField,
+  'label' | 'description' | 'type' | 'isNullable' | 'options'
+>) => {
   const optionValues = options?.map(({ value }) => value) ?? [];
   const valueSchema =
     type === 'SELECT' && isNonEmptyArray(optionValues)
@@ -66,7 +69,9 @@ export const createUpdateFormFieldsTool = ({
       Object.fromEntries(
         updatedFields.map(({ name, isNullable }) => [
           name,
-          isNullable && input[name] === '' ? null : (input[name] ?? null),
+          isNullable && !isNonEmptyString(input[name])
+            ? null
+            : (input[name] ?? null),
         ]),
       ),
     );

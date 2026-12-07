@@ -178,7 +178,7 @@ export const SettingsValidationRuleEditForm = ({
       }
     >
       <SettingsValidationRuleForm
-        key={formKey}
+        expressionEditorKey={formKey}
         objectMetadataItem={objectMetadataItem}
         fields={fields}
         editorFields={editorFields}

@@ -1,11 +1,8 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import {
-  type InputJsonSchema,
-  jsonSchemaToInputSchema,
-  type LogicFunctionExecutionContext,
-} from 'twenty-sdk/logic-function';
+import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
+import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findLinkedinActionSender } from 'src/logic-functions/utils/find-linkedin-action-sender.util';
@@ -23,33 +20,6 @@ type LinkedinSendMessageActionResult = {
   chatId?: string;
   messageId?: string;
   error?: string;
-};
-
-const linkedinSendMessageActionInputSchema: InputJsonSchema = {
-  type: 'object',
-  properties: {
-    connectedAccountId: {
-      type: 'string',
-      label: 'Connected account ID',
-      description:
-        'The Twenty ID of the connected LinkedIn account to send from. Personal accounts require the workflow to run as their owner.',
-    },
-    recipientProfileUrl: {
-      type: 'string',
-      label: 'Recipient LinkedIn profile',
-      description:
-        'The LinkedIn profile URL of the recipient, e.g. https://www.linkedin.com/in/jane-doe, typically the LinkedIn field of a person.',
-    },
-    messageText: {
-      type: 'string',
-      label: 'Message',
-      multiline: true,
-      description:
-        'The plain text message to send to an existing LinkedIn conversation.',
-    },
-  },
-  required: ['connectedAccountId', 'recipientProfileUrl', 'messageText'],
-  additionalProperties: false,
 };
 
 const toErrorMessage = (error: unknown): string =>
@@ -108,7 +78,19 @@ export default defineLogicFunction({
   workflowActionTriggerSettings: {
     label: 'Send LinkedIn Message',
     icon: 'IconBrandLinkedin',
-    inputSchema: jsonSchemaToInputSchema(linkedinSendMessageActionInputSchema),
+    inputSchema: [
+      {
+        type: 'object',
+        properties: {
+          connectedAccountId: LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
+          recipientProfileUrl: {
+            type: 'string',
+            label: 'Recipient LinkedIn profile',
+          },
+          messageText: { type: 'string', label: 'Message', multiline: true },
+        },
+      },
+    ],
     outputSchema: [
       {
         type: 'object',

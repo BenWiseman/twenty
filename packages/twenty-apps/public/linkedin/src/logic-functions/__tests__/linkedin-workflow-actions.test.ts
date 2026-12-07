@@ -10,10 +10,6 @@ const mocks = vi.hoisted(() => ({
   createRelationRequest: vi.fn(),
 }));
 
-vi.mock('twenty-sdk/define', () => ({
-  defineLogicFunction: (config: unknown) => config,
-}));
-
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<typeof LogicFunctionRuntime>()),
   listConnections: mocks.listConnections,
@@ -45,10 +41,12 @@ vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
   getUnipileUser: mocks.getUnipileUser,
 }));
 
-const { linkedinSendMessageActionHandler } =
+const { linkedinSendMessageActionHandler, default: messageAction } =
   await import('src/logic-functions/linkedin-send-message-action');
-const { linkedinSendConnectionRequestActionHandler } =
-  await import('src/logic-functions/linkedin-send-connection-request-action');
+const {
+  linkedinSendConnectionRequestActionHandler,
+  default: connectionRequestAction,
+} = await import('src/logic-functions/linkedin-send-connection-request-action');
 
 const CONNECTION = {
   id: 'connection-ada',
@@ -309,5 +307,25 @@ describe('LinkedIn connection request action', () => {
       error: 'Unipile send relation request failed (429): Too many requests',
     });
     expect(mocks.createRelationRequest).toHaveBeenCalledOnce();
+  });
+});
+
+describe.each([
+  ['message', messageAction],
+  ['connection request', connectionRequestAction],
+])('LinkedIn %s dropdown configuration', (_name, definition) => {
+  it('keeps the account option source through SDK validation', () => {
+    expect(definition.success).toBe(true);
+    expect(
+      definition.config.workflowActionTriggerSettings?.inputSchema?.[0]
+        .properties?.connectedAccountId,
+    ).toEqual({
+      type: 'string',
+      label: 'Send from',
+      optionsSource: {
+        type: 'myConnectedAccounts',
+        connectionProviderName: 'linkedin',
+      },
+    });
   });
 });

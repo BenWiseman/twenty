@@ -1,12 +1,9 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import {
-  type InputJsonSchema,
-  jsonSchemaToInputSchema,
-  type LogicFunctionExecutionContext,
-} from 'twenty-sdk/logic-function';
+import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
+import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEND_CONNECTION_REQUEST_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
@@ -25,33 +22,6 @@ type LinkedinSendConnectionRequestActionResult = {
   success: boolean;
   invitationId?: string;
   error?: string;
-};
-
-const linkedinSendConnectionRequestActionInputSchema: InputJsonSchema = {
-  type: 'object',
-  properties: {
-    connectedAccountId: {
-      type: 'string',
-      label: 'Connected account ID',
-      description:
-        'The Twenty ID of the connected LinkedIn account to send from. Personal accounts require the workflow to run as their owner.',
-    },
-    recipientProfileUrl: {
-      type: 'string',
-      label: 'Recipient LinkedIn profile',
-      description:
-        'The LinkedIn profile URL of the person to connect with, e.g. https://www.linkedin.com/in/jane-doe, typically the LinkedIn field of a person.',
-    },
-    note: {
-      type: 'string',
-      label: 'Note',
-      multiline: true,
-      description:
-        'Optional. A note sent with the request. LinkedIn caps its length, more strictly on free accounts.',
-    },
-  },
-  required: ['connectedAccountId', 'recipientProfileUrl'],
-  additionalProperties: false,
 };
 
 const toErrorMessage = (error: unknown): string =>
@@ -120,9 +90,19 @@ export default defineLogicFunction({
   workflowActionTriggerSettings: {
     label: 'Send LinkedIn Connection Request',
     icon: 'IconBrandLinkedin',
-    inputSchema: jsonSchemaToInputSchema(
-      linkedinSendConnectionRequestActionInputSchema,
-    ),
+    inputSchema: [
+      {
+        type: 'object',
+        properties: {
+          connectedAccountId: LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
+          recipientProfileUrl: {
+            type: 'string',
+            label: 'Recipient LinkedIn profile',
+          },
+          note: { type: 'string', label: 'Note', multiline: true },
+        },
+      },
+    ],
     outputSchema: [
       {
         type: 'object',

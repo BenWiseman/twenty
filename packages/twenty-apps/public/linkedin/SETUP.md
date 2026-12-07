@@ -59,9 +59,9 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 
 ## Workflow actions
 
-**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. Both take a required **Connected account ID** as an ordinary text input, alongside the recipient's LinkedIn profile URL or identifier.
+**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. Both have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier. This requires Twenty 2.70.0 or later.
 
-Use the Twenty connection's `id` returned by `listConnections({ providerName: 'linkedin' })`, not its Unipile `externalAccountId`. The input accepts a fixed value or a workflow variable. An unknown or inaccessible ID fails; the action never falls back to another account.
+The dropdown displays account names and saves the chosen Twenty connection ID in `connectedAccountId`. It does not offer a variable picker. An unknown or inaccessible ID fails; the action never falls back to another account. Opening an existing step preserves its selection, even if another member cannot choose that account.
 
 Personal accounts can only be used by a workflow running as their owner. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
 

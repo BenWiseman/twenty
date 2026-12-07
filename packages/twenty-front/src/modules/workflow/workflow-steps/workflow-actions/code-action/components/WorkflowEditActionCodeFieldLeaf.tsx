@@ -7,6 +7,7 @@ import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
+import { WorkflowEditActionAccountSelectFieldInput } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionAccountSelectFieldInput';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
@@ -34,6 +35,7 @@ type WorkflowEditActionCodeFieldLeafProps = {
   readonly?: boolean;
   onChange: (value: unknown) => void;
   VariablePicker?: VariablePickerComponent;
+  applicationId?: string;
 };
 
 export const WorkflowEditActionCodeFieldLeaf = ({
@@ -43,11 +45,27 @@ export const WorkflowEditActionCodeFieldLeaf = ({
   readonly,
   onChange,
   VariablePicker,
+  applicationId,
 }: WorkflowEditActionCodeFieldLeafProps) => {
   const { t } = useLingui();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const leafKind = getWorkflowCodeFieldsLeafKind(schemaProperty);
+
+  if (leafKind === 'dynamic-select') {
+    return (
+      <WorkflowEditActionAccountSelectFieldInput
+        label={label}
+        value={isNonEmptyString(inputValue) ? inputValue : undefined}
+        applicationId={applicationId}
+        connectionProviderName={
+          schemaProperty?.optionsSource?.connectionProviderName
+        }
+        readonly={readonly}
+        onChange={onChange}
+      />
+    );
+  }
 
   if (leafKind === 'record' || leafKind === 'record-array') {
     const objectUniversalIdentifier =

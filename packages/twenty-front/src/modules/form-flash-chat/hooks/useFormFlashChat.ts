@@ -8,14 +8,15 @@ import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
-import { formFlashChatActiveRunState } from '@/form-flash-chat/states/formFlashChatActiveRunState';
-import { formFlashChatIntegrationState } from '@/form-flash-chat/states/formFlashChatIntegrationState';
+import { useStopFormFlashChatRun } from '@/form-flash-chat/hooks/useStopFormFlashChatRun';
+import { formFlashChatActiveRunComponentState } from '@/form-flash-chat/states/formFlashChatActiveRunComponentState';
+import { formFlashChatIntegrationComponentState } from '@/form-flash-chat/states/formFlashChatIntegrationComponentState';
 import { type FormFlashChatReply } from '@/form-flash-chat/types/FormFlashChatReply';
 import { type FormFlashChatRun } from '@/form-flash-chat/types/FormFlashChatRun';
-import { useStopFormFlashChatRun } from '@/form-flash-chat/hooks/useStopFormFlashChatRun';
 import { describeFormFlashChatFieldUpdates } from '@/form-flash-chat/utils/describeFormFlashChatFieldUpdates';
 import { resolveFormFlashChatUpdate } from '@/form-flash-chat/utils/resolveFormFlashChatUpdate';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import {
   RunAgentMessageRole,
   RunFormFlashChatDocument,
@@ -30,12 +31,20 @@ export const useFormFlashChat = () => {
   const apolloClient = useApolloClient();
   const store = useStore();
   const stopFormFlashChatRun = useStopFormFlashChatRun();
-  const isRunning = isDefined(useAtomStateValue(formFlashChatActiveRunState));
+  const activeRunAtom = useAtomComponentStateCallbackState(
+    formFlashChatActiveRunComponentState,
+  );
+  const integrationAtom = useAtomComponentStateCallbackState(
+    formFlashChatIntegrationComponentState,
+  );
+  const isRunning = isDefined(
+    useAtomComponentStateValue(formFlashChatActiveRunComponentState),
+  );
   const [reply, setReply] = useState<FormFlashChatReply | null>(null);
   const [history, setHistory] = useState<RunAgentMessageInput[]>([]);
 
   const isActiveRun = (run: FormFlashChatRun) =>
-    store.get(formFlashChatActiveRunState.atom) === run;
+    store.get(activeRunAtom) === run;
 
   const finishRun = ({
     run,
@@ -48,17 +57,17 @@ export const useFormFlashChat = () => {
       return;
     }
 
-    store.set(formFlashChatActiveRunState.atom, null);
+    store.set(activeRunAtom, null);
     setReply({ ...runReply, runId: run.runId, isStopped: false });
   };
 
   const sendMessage = async (text: string) => {
-    const integration = store.get(formFlashChatIntegrationState.atom);
+    const integration = store.get(integrationAtom);
     const content = text.trim();
 
     if (
       !isDefined(integration) ||
-      isDefined(store.get(formFlashChatActiveRunState.atom)) ||
+      isDefined(store.get(activeRunAtom)) ||
       !isNonEmptyString(content)
     ) {
       return;
@@ -73,7 +82,7 @@ export const useFormFlashChat = () => {
       valuesKnownToAssistant: values,
     };
 
-    store.set(formFlashChatActiveRunState.atom, run);
+    store.set(activeRunAtom, run);
     setReply(null);
 
     try {
@@ -109,8 +118,7 @@ export const useFormFlashChat = () => {
         return;
       }
 
-      const currentIntegration =
-        store.get(formFlashChatIntegrationState.atom) ?? integration;
+      const currentIntegration = store.get(integrationAtom) ?? integration;
       const { appliedValues, outcomes } = resolveFormFlashChatUpdate({
         update: result.formUpdate,
         editableFields: currentIntegration.editableFields,

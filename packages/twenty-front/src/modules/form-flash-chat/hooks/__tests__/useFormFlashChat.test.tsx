@@ -3,7 +3,8 @@ import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
 
 import { useFormFlashChat } from '@/form-flash-chat/hooks/useFormFlashChat';
-import { formFlashChatIntegrationState } from '@/form-flash-chat/states/formFlashChatIntegrationState';
+import { FormFlashChatComponentInstanceContext } from '@/form-flash-chat/contexts/FormFlashChatComponentInstanceContext';
+import { formFlashChatIntegrationComponentState } from '@/form-flash-chat/states/formFlashChatIntegrationComponentState';
 import { type FormFlashChatIntegration } from '@/form-flash-chat/types/FormFlashChatIntegration';
 import { FormFlashChatFormType } from '~/generated-metadata/graphql';
 
@@ -43,21 +44,35 @@ const buildIntegration = ({
   onUpdate,
 });
 
-const renderFormFlashChat = (integration: FormFlashChatIntegration) => {
-  const store = createStore();
+const renderFormFlashChat = ({
+  integration,
+  instanceId = 'form-flash-chat',
+  store = createStore(),
+}: {
+  integration: FormFlashChatIntegration;
+  instanceId?: string;
+  store?: ReturnType<typeof createStore>;
+}) => {
+  const integrationAtom = formFlashChatIntegrationComponentState.atomFamily({
+    instanceId,
+  });
 
-  store.set(formFlashChatIntegrationState.atom, integration);
+  store.set(integrationAtom, integration);
 
   const { result } = renderHook(() => useFormFlashChat(), {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <Provider store={store}>{children}</Provider>
+      <Provider store={store}>
+        <FormFlashChatComponentInstanceContext.Provider value={{ instanceId }}>
+          {children}
+        </FormFlashChatComponentInstanceContext.Provider>
+      </Provider>
     ),
   });
 
   return {
     result,
     editForm: (nextIntegration: FormFlashChatIntegration) =>
-      store.set(formFlashChatIntegrationState.atom, nextIntegration),
+      store.set(integrationAtom, nextIntegration),
   };
 };
 
@@ -123,9 +138,12 @@ describe('useFormFlashChat', () => {
   it('should apply the returned update to a field the person did not edit', async () => {
     const onUpdate = jest.fn();
     const run = startRun();
-    const { result } = renderFormFlashChat(
-      buildIntegration({ values: { expression: 'a', message: 'm' }, onUpdate }),
-    );
+    const { result } = renderFormFlashChat({
+      integration: buildIntegration({
+        values: { expression: 'a', message: 'm' },
+        onUpdate,
+      }),
+    });
 
     await sendMessage({ result, text: 'Require an amount' });
     await run.finish({
@@ -145,9 +163,12 @@ describe('useFormFlashChat', () => {
   it('should keep a field the person edited while the assistant worked', async () => {
     const onUpdate = jest.fn();
     const run = startRun();
-    const { result, editForm } = renderFormFlashChat(
-      buildIntegration({ values: { expression: 'a', message: 'm' }, onUpdate }),
-    );
+    const { result, editForm } = renderFormFlashChat({
+      integration: buildIntegration({
+        values: { expression: 'a', message: 'm' },
+        onUpdate,
+      }),
+    });
 
     await sendMessage({ result, text: 'Require an amount' });
     editForm(
@@ -172,9 +193,12 @@ describe('useFormFlashChat', () => {
   it('should drop the result of a stopped run', async () => {
     const onUpdate = jest.fn();
     const run = startRun();
-    const { result } = renderFormFlashChat(
-      buildIntegration({ values: { expression: 'a', message: 'm' }, onUpdate }),
-    );
+    const { result } = renderFormFlashChat({
+      integration: buildIntegration({
+        values: { expression: 'a', message: 'm' },
+        onUpdate,
+      }),
+    });
 
     await sendMessage({ result, text: 'Require an amount' });
     act(() => result.current.stop());
@@ -191,9 +215,11 @@ describe('useFormFlashChat', () => {
 
   it('should show the error of a failed run and free the input', async () => {
     const run = startRun();
-    const { result } = renderFormFlashChat(
-      buildIntegration({ values: { expression: 'a', message: 'm' } }),
-    );
+    const { result } = renderFormFlashChat({
+      integration: buildIntegration({
+        values: { expression: 'a', message: 'm' },
+      }),
+    });
 
     await sendMessage({ result, text: 'Require an amount' });
     await run.fail(new Error('Network down'));
@@ -202,11 +228,51 @@ describe('useFormFlashChat', () => {
     expect(result.current.reply?.error).toEqual(expect.any(String));
   });
 
+  it('should keep each chat on its own form', async () => {
+    const store = createStore();
+    const onUpdateFirstForm = jest.fn();
+    const onUpdateSecondForm = jest.fn();
+    const run = startRun();
+    const firstChat = renderFormFlashChat({
+      integration: buildIntegration({
+        values: { expression: 'a', message: 'm' },
+        onUpdate: onUpdateFirstForm,
+      }),
+      instanceId: 'first-form',
+      store,
+    });
+    const secondChat = renderFormFlashChat({
+      integration: buildIntegration({
+        values: { expression: 'b', message: 'm' },
+        onUpdate: onUpdateSecondForm,
+      }),
+      instanceId: 'second-form',
+      store,
+    });
+
+    await sendMessage({ result: firstChat.result, text: 'Require an amount' });
+
+    expect(secondChat.result.current.isRunning).toBe(false);
+
+    await run.finish({
+      text: 'Done.',
+      formUpdate: { expression: 'isDefined(amount)' },
+    });
+
+    expect(onUpdateFirstForm).toHaveBeenCalledTimes(1);
+    expect(onUpdateFirstForm).toHaveBeenCalledWith({
+      expression: 'isDefined(amount)',
+    });
+    expect(onUpdateSecondForm).not.toHaveBeenCalled();
+  });
+
   it('should send the earlier exchange and its outcome with the next message', async () => {
     const firstRun = startRun();
-    const { result } = renderFormFlashChat(
-      buildIntegration({ values: { expression: 'a', message: 'm' } }),
-    );
+    const { result } = renderFormFlashChat({
+      integration: buildIntegration({
+        values: { expression: 'a', message: 'm' },
+      }),
+    });
 
     await sendMessage({ result, text: 'Require an amount' });
     await firstRun.finish({

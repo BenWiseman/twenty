@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 
 import { useStopFormFlashChatRun } from '@/form-flash-chat/hooks/useStopFormFlashChatRun';
-import { formFlashChatIntegrationState } from '@/form-flash-chat/states/formFlashChatIntegrationState';
+import { formFlashChatIntegrationComponentState } from '@/form-flash-chat/states/formFlashChatIntegrationComponentState';
 import { type FormFlashChatIntegration } from '@/form-flash-chat/types/FormFlashChatIntegration';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 
 type FormFlashChatEffectProps = {
   integration: FormFlashChatIntegration;
@@ -12,8 +12,8 @@ type FormFlashChatEffectProps = {
 export const FormFlashChatEffect = ({
   integration,
 }: FormFlashChatEffectProps) => {
-  const setFormFlashChatIntegration = useSetAtomState(
-    formFlashChatIntegrationState,
+  const setFormFlashChatIntegration = useSetAtomComponentState(
+    formFlashChatIntegrationComponentState,
   );
   const stopFormFlashChatRun = useStopFormFlashChatRun();
 

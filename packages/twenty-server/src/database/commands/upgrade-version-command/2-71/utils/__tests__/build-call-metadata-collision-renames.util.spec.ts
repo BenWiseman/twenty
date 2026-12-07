@@ -157,6 +157,41 @@ describe('call metadata collision renames', () => {
     ]);
   });
 
+  it('renames a custom field occupying the call join column on call recordings', () => {
+    const collidingField = {
+      universalIdentifier: 'custom-field',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.callRecording.universalIdentifier,
+      name: 'callId',
+      label: 'Call ID',
+    } as FlatFieldMetadata;
+    const sameNameOnAnotherObject = {
+      universalIdentifier: 'other-object-field',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.person.universalIdentifier,
+      name: 'callId',
+      label: 'Call ID',
+    } as FlatFieldMetadata;
+
+    expect(
+      buildCallFieldCollisionRenameUpdates({
+        flatFieldMetadataMaps: {
+          byUniversalIdentifier: {
+            'custom-field': collidingField,
+            'other-object-field': sameNameOnAnotherObject,
+          },
+        },
+        now: NOW,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        universalIdentifier: 'custom-field',
+        name: 'callIdOld',
+        label: 'Call ID (Old)',
+      }),
+    ]);
+  });
+
   it('does not rename the standard call fields themselves', () => {
     const standardField = {
       universalIdentifier:

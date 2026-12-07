@@ -296,8 +296,7 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
     );
   }
 
-  // Colliding entities are custom or application-owned, so their rename goes
-  // through the side-effect engine to keep their engine-owned companions in sync.
+  // Collisions are custom metadata: the side-effect path keeps their companions in sync
   private async renameCollidingMetadata({
     workspaceId,
     applicationUniversalIdentifier,

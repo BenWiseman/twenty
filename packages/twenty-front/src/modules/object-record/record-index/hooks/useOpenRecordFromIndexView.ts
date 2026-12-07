@@ -2,18 +2,28 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
+import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { useCanDisplaySplitView } from '@/object-record/record-split-view/hooks/useCanDisplaySplitView';
+import { buildSplitViewPathWithListFirstAndRecordSecond } from '@/object-record/record-split-view/utils/buildSplitViewPathWithListFirstAndRecordSecond';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
-import { useCallback } from 'react';
-import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
+import { useCallback, useContext } from 'react';
+import {
+  AppPath,
+  ContextStorePageType,
+  OpenRecordIn,
+  SidePanelPages,
+} from 'twenty-shared/types';
 import { isDefined, isWidgetViewType } from 'twenty-shared/utils';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
@@ -25,6 +35,9 @@ export const useOpenRecordFromIndexView = () => {
   );
 
   const navigate = useNavigateApp();
+  const appNavigator = useContext(AppNavigatorContext);
+  const isInSplitViewPane = isDefined(useContext(SplitViewPaneContext));
+  const canDisplaySplitView = useCanDisplaySplitView();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const workspaceSurface = useWorkspaceSurface();
 
@@ -43,6 +56,10 @@ export const useOpenRecordFromIndexView = () => {
   const currentRecordFilterGroups = useAtomComponentStateCallbackState(
     currentRecordFilterGroupsComponentState,
     recordIndexId,
+  );
+
+  const contextStoreCurrentPageType = useAtomComponentStateCallbackState(
+    contextStoreCurrentPageTypeComponentState,
   );
 
   const { closeSidePanelMenu } = useSidePanelMenu();
@@ -119,6 +136,28 @@ export const useOpenRecordFromIndexView = () => {
         closeSidePanelMenu();
       }
 
+      const shouldOpenBesideRecordIndex =
+        openRecordIn === OpenRecordIn.SPLIT_VIEW &&
+        canDisplaySplitView &&
+        !isInSplitViewPane &&
+        store.get(contextStoreCurrentPageType) === ContextStorePageType.Index;
+
+      const splitViewPath = shouldOpenBesideRecordIndex
+        ? buildSplitViewPathWithListFirstAndRecordSecond({
+            objectMetadataItem,
+            objectRecordId: recordId,
+            listViewId: currentViewId,
+          })
+        : null;
+
+      if (isDefined(splitViewPath) && isDefined(appNavigator)) {
+        appNavigator.push(splitViewPath, undefined, {
+          onDestinationPageInitialization: setParentViewOn,
+        });
+
+        return;
+      }
+
       navigate(
         AppPath.RecordShowPage,
         { objectNameSingular, objectRecordId: recordId },
@@ -128,13 +167,17 @@ export const useOpenRecordFromIndexView = () => {
     },
     [
       currentViewIdState,
-      objectMetadataItem.id,
       currentRecordFilters,
       currentRecordSorts,
       currentRecordFilterGroups,
       recordIndexId,
       objectNameSingular,
+      objectMetadataItem,
       navigate,
+      appNavigator,
+      isInSplitViewPane,
+      canDisplaySplitView,
+      contextStoreCurrentPageType,
       openRecordInSidePanel,
       openRecordIn,
       closeSidePanelMenu,

@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isUndefined } from '@sniptt/guards';
 import { type FormFlashChatEditableField } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -54,7 +54,7 @@ export const createUpdateFormFieldsTool = ({
     input: Record<string, string | null | undefined>,
   ): Promise<ToolOutput> => {
     const updatedFields = editableFields.filter(
-      ({ name }) => input[name] !== undefined,
+      ({ name }) => !isUndefined(input[name]),
     );
 
     if (!isNonEmptyArray(updatedFields)) {

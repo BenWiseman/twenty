@@ -5,6 +5,7 @@ import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export type PaneContextValue = {
   panePosition: PanePosition;
+  isInSplitView: boolean;
   openInSecondPane: (args: { to: To; options?: AppNavigatorOptions }) => void;
   closeSecondPane: () => void;
 };

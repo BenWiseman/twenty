@@ -11,11 +11,13 @@ import { createPaneNavigator } from '@/pane-page/utils/createPaneNavigator';
 
 type PaneNavigatorProviderProps = {
   panePosition: PanePosition;
+  isInSplitView: boolean;
   children: ReactNode;
 };
 
 export const PaneNavigatorProvider = ({
   panePosition,
+  isInSplitView,
   children,
 }: PaneNavigatorProviderProps) => {
   const parentNavigationContext = useContext(UNSAFE_NavigationContext);
@@ -42,9 +44,10 @@ export const PaneNavigatorProvider = ({
       createPaneContextValue({
         store,
         panePosition,
+        isInSplitView,
         parentAppNavigator,
       }),
-    [panePosition, parentAppNavigator, store],
+    [isInSplitView, panePosition, parentAppNavigator, store],
   );
 
   return (

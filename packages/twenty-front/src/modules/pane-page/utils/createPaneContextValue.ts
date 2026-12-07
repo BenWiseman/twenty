@@ -13,10 +13,12 @@ import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPane
 export const createPaneContextValue = ({
   store,
   panePosition,
+  isInSplitView,
   parentAppNavigator,
 }: {
   store: ReturnType<typeof useStore>;
   panePosition: PanePosition;
+  isInSplitView: boolean;
   parentAppNavigator: AppNavigator;
 }): PaneContextValue => {
   const getCurrentLocation = () =>
@@ -24,6 +26,7 @@ export const createPaneContextValue = ({
 
   return {
     panePosition,
+    isInSplitView,
     openInSecondPane: ({ to, options }) => {
       const currentLocation = getCurrentLocation();
       const splitViewPath = isDefined(currentLocation)

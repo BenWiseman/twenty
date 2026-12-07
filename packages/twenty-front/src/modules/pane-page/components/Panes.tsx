@@ -28,6 +28,7 @@ export const Panes = () => {
       <Pane
         panePosition="first"
         location={paneLocations?.firstPaneLocation ?? location}
+        isInSplitView={isDefined(paneLocations)}
         hasListPaneWidth={
           paneLocations?.firstPaneLocation.type === 'list' &&
           paneLocations.secondPaneLocation.type === 'record'
@@ -37,6 +38,7 @@ export const Panes = () => {
         <Pane
           panePosition="second"
           location={paneLocations.secondPaneLocation}
+          isInSplitView
         />
       )}
     </>

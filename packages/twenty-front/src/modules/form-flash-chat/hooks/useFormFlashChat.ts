@@ -37,10 +37,13 @@ export const useFormFlashChat = () => {
   const isActiveRun = (run: FormFlashChatRun) =>
     store.get(formFlashChatActiveRunState.atom) === run;
 
-  const finishRun = (
-    run: FormFlashChatRun,
-    runReply: Omit<FormFlashChatReply, 'runId' | 'isStopped'>,
-  ) => {
+  const finishRun = ({
+    run,
+    runReply,
+  }: {
+    run: FormFlashChatRun;
+    runReply: Omit<FormFlashChatReply, 'runId' | 'isStopped'>;
+  }) => {
     if (!isActiveRun(run)) {
       return;
     }
@@ -94,10 +97,13 @@ export const useFormFlashChat = () => {
       const result = data?.runFormFlashChat;
 
       if (!isDefined(result)) {
-        finishRun(run, {
-          text: '',
-          fieldUpdates: [],
-          error: t`The assistant could not answer.`,
+        finishRun({
+          run,
+          runReply: {
+            text: '',
+            fieldUpdates: [],
+            error: t`The assistant could not answer.`,
+          },
         });
 
         return;
@@ -132,20 +138,26 @@ export const useFormFlashChat = () => {
         ]);
       }
 
-      finishRun(run, {
-        text: replyText,
-        fieldUpdates: outcomes,
-        error: result.success
-          ? null
-          : (result.error ?? t`The assistant could not answer.`),
+      finishRun({
+        run,
+        runReply: {
+          text: replyText,
+          fieldUpdates: outcomes,
+          error: result.success
+            ? null
+            : (result.error ?? t`The assistant could not answer.`),
+        },
       });
     } catch (error) {
-      finishRun(run, {
-        text: '',
-        fieldUpdates: [],
-        error: isErrorLike(error)
-          ? getErrorMessageFromApolloError(error)
-          : t`The assistant could not answer.`,
+      finishRun({
+        run,
+        runReply: {
+          text: '',
+          fieldUpdates: [],
+          error: isErrorLike(error)
+            ? getErrorMessageFromApolloError(error)
+            : t`The assistant could not answer.`,
+        },
       });
     }
   };

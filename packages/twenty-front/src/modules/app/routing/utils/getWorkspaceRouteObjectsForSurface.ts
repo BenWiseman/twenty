@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import {
   type WorkspaceRouteObject,
   type WorkspaceSurfaceType,
@@ -12,7 +14,7 @@ export const getWorkspaceRouteObjectsForSurface = ({
 }): WorkspaceRouteObject[] =>
   routeObjects.flatMap((routeObject) => {
     const { children: childRouteObjects } = routeObject;
-    const isStructuralRoute = childRouteObjects !== undefined;
+    const isStructuralRoute = isDefined(childRouteObjects);
     const isAvailableOnSurface =
       routeObject.handle?.workspaceSurfaces.includes(surface) ??
       (isStructuralRoute || surface === 'main');

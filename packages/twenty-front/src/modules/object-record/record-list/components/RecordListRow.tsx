@@ -56,7 +56,7 @@ const StyledRowContainer = styled.div<{ $isCompact: boolean }>`
   &:hover,
   &[data-selected='true'],
   &:has(.record-list-row-checkbox :focus-visible) {
-    .record-list-row-avatar {
+    .record-list-row-avatar-or-checkbox > :not(.record-list-row-checkbox) {
       visibility: hidden;
     }
 
@@ -325,7 +325,13 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
   const title = (
     <StyledTitleContainer>
-      <RecordListRowAvatarOrCheckbox record={recordStore} />
+      <RecordListRowAvatarOrCheckbox
+        record={recordStore}
+        isSelected={isRecordSelected}
+        onSelectionToggle={({ shouldSelectRange }) =>
+          toggleRecordSelection({ recordId, shouldSelectRange })
+        }
+      />
       <StyledRecordChipContainer>
         <RecordChip
           objectNameSingular={objectNameSingular}

@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
-import { getFirstPaneLocation } from '@/app/routing/split-view/utils/getFirstPaneLocation';
+import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
@@ -21,17 +21,29 @@ export const createPaneContextValue = ({
   isInSplitView: boolean;
   parentAppNavigator: AppNavigator;
 }): PaneContextValue => {
-  const getCurrentLocation = () =>
-    getCurrentPanePageHistoryEntry(store.get(panePageHistoryState.atom));
+  const getFirstPaneLocation = () => {
+    const currentLocation = getCurrentPanePageHistoryEntry(
+      store.get(panePageHistoryState.atom),
+    );
+
+    if (!isDefined(currentLocation)) {
+      return null;
+    }
+
+    return (
+      parseSplitViewPaneLocationsFromPath(currentLocation)?.firstPaneLocation ??
+      currentLocation
+    );
+  };
 
   return {
     panePosition,
     isInSplitView,
     openInSecondPane: ({ to, options }) => {
-      const currentLocation = getCurrentLocation();
-      const splitViewPath = isDefined(currentLocation)
+      const firstPaneLocation = getFirstPaneLocation();
+      const splitViewPath = isDefined(firstPaneLocation)
         ? buildSplitViewPathFromPaneLocations({
-            firstPaneLocation: getFirstPaneLocation(currentLocation),
+            firstPaneLocation,
             secondPaneLocation: resolvePath(to),
           })
         : null;
@@ -39,12 +51,10 @@ export const createPaneContextValue = ({
       parentAppNavigator.push(splitViewPath ?? to, undefined, options);
     },
     closeSecondPane: () => {
-      const currentLocation = getCurrentLocation();
+      const firstPaneLocation = getFirstPaneLocation();
 
-      if (isDefined(currentLocation)) {
-        parentAppNavigator.push(
-          createPath(getFirstPaneLocation(currentLocation)),
-        );
+      if (isDefined(firstPaneLocation)) {
+        parentAppNavigator.push(createPath(firstPaneLocation));
       }
     },
   };

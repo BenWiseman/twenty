@@ -1,11 +1,11 @@
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { getRouteObjectWithRouteContextStoreEffects } from '@/app/routing/utils/getRouteObjectWithRouteContextStoreEffects';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
 import { isWorkspaceLocationAvailableOnSurface } from '@/app/routing/utils/isWorkspaceLocationAvailableOnSurface';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { RoutedFlowStateScopeContext } from '@/ui/utilities/state/contexts/RoutedFlowStateScopeContext';
 import { type ReactNode, useMemo } from 'react';
 import { type Location, useRoutes } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
 
 export const WorkspaceRoutes = ({
   location,
@@ -16,16 +16,17 @@ export const WorkspaceRoutes = ({
 }) => {
   const routeObjects = useWorkspaceRouteObjects();
   const workspaceSurface = useWorkspaceSurface();
-  const hasOwnLocation = isDefined(location);
 
   const surfaceRouteObjects = useMemo(
-    () =>
-      getWorkspaceRouteObjectsForSurface({
-        routeObjects,
-        surface: workspaceSurface.type,
-        hasOwnLocation,
-      }),
-    [routeObjects, workspaceSurface.type, hasOwnLocation],
+    () => [
+      getRouteObjectWithRouteContextStoreEffects(
+        getWorkspaceRouteObjectsForSurface({
+          routeObjects,
+          surface: workspaceSurface.type,
+        }),
+      ),
+    ],
+    [routeObjects, workspaceSurface.type],
   );
 
   const routedElement = useRoutes(surfaceRouteObjects, location);

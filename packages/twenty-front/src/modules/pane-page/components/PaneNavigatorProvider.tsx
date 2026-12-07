@@ -3,6 +3,7 @@ import { type ReactNode, useContext, useMemo } from 'react';
 import {
   createPath,
   type Navigator,
+  resolvePath,
   type To,
   UNSAFE_NavigationContext,
 } from 'react-router-dom';
@@ -12,29 +13,31 @@ import {
   type AppNavigator,
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
+import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 import { getPaneNavigationDestination } from '@/app/routing/split-view/utils/getPaneNavigationDestination';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
-import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
+import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 
-type SplitViewPaneNavigatorProviderProps = {
+type PaneNavigatorProviderProps = {
   panePosition: PanePosition;
   children: ReactNode;
 };
 
-export const SplitViewPaneNavigatorProvider = ({
+export const PaneNavigatorProvider = ({
   panePosition,
   children,
-}: SplitViewPaneNavigatorProviderProps) => {
+}: PaneNavigatorProviderProps) => {
   const parentNavigationContext = useContext(UNSAFE_NavigationContext);
   const parentAppNavigator = useContext(AppNavigatorContext);
   const store = useStore();
 
   assertIsDefinedOrThrow(parentAppNavigator);
 
-  const { navigationContext, splitViewPane } = useMemo(() => {
+  const { navigationContext, pane } = useMemo(() => {
     const getCurrentLocation = () =>
       getCurrentPanePageHistoryEntry(store.get(panePageHistoryState.atom));
 
@@ -58,29 +61,47 @@ export const SplitViewPaneNavigatorProvider = ({
         parentAppNavigator.replace(getDestination(to), state, options),
     };
 
-    const closeSecondPane = () => {
+    const getFirstPaneLocation = () => {
       const currentLocation = getCurrentLocation();
-      const paneLocations = isDefined(currentLocation)
-        ? parseSplitViewPaneLocationsFromPath(currentLocation)
-        : null;
 
-      if (isDefined(paneLocations)) {
-        parentAppNavigator.push(createPath(paneLocations.firstPaneLocation));
-      }
+      return isDefined(currentLocation)
+        ? (parseSplitViewPaneLocationsFromPath(currentLocation)
+            ?.firstPaneLocation ?? currentLocation)
+        : null;
+    };
+
+    const pane: PaneContextValue = {
+      panePosition,
+      openInSecondPane: ({ to, options }) => {
+        const firstPaneLocation = getFirstPaneLocation();
+        const splitViewPath = isDefined(firstPaneLocation)
+          ? buildSplitViewPathFromPaneLocations({
+              firstPaneLocation,
+              secondPaneLocation: resolvePath(to),
+            })
+          : null;
+
+        parentAppNavigator.push(splitViewPath ?? to, undefined, options);
+      },
+      closeSecondPane: () => {
+        const firstPaneLocation = getFirstPaneLocation();
+
+        if (isDefined(firstPaneLocation)) {
+          parentAppNavigator.push(createPath(firstPaneLocation));
+        }
+      },
     };
 
     return {
       navigationContext: { ...parentNavigationContext, navigator },
-      splitViewPane: { panePosition, closeSecondPane },
+      pane,
     };
   }, [panePosition, parentAppNavigator, parentNavigationContext, store]);
 
   return (
     <UNSAFE_NavigationContext.Provider value={navigationContext}>
       <AppNavigatorContext.Provider value={navigationContext.navigator}>
-        <SplitViewPaneContext.Provider value={splitViewPane}>
-          {children}
-        </SplitViewPaneContext.Provider>
+        <PaneContext.Provider value={pane}>{children}</PaneContext.Provider>
       </AppNavigatorContext.Provider>
     </UNSAFE_NavigationContext.Provider>
   );

@@ -1,0 +1,10 @@
+import { type To } from 'react-router-dom';
+
+import { type AppNavigatorOptions } from '@/app/types/AppNavigatorOptions';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
+
+export type PaneContextValue = {
+  panePosition: PanePosition;
+  openInSecondPane: (args: { to: To; options?: AppNavigatorOptions }) => void;
+  closeSecondPane: () => void;
+};

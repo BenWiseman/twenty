@@ -3,13 +3,13 @@ import { useContext } from 'react';
 import { IconButton } from 'twenty-ui/components/input';
 import { IconX } from 'twenty-ui/icon';
 
-import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 
-export const SplitViewSecondPaneCloseButton = () => {
+export const SecondPaneCloseButton = () => {
   const { t } = useLingui();
-  const splitViewPane = useContext(SplitViewPaneContext);
+  const pane = useContext(PaneContext);
 
-  if (splitViewPane?.panePosition !== 'second') {
+  if (pane?.panePosition !== 'second') {
     return null;
   }
 
@@ -20,7 +20,7 @@ export const SplitViewSecondPaneCloseButton = () => {
       tooltip={closeSplitViewLabel}
       size="sm"
       variant="outline"
-      onClick={splitViewPane.closeSecondPane}
+      onClick={pane.closeSecondPane}
       aria-label={closeSplitViewLabel}
     >
       <IconX />

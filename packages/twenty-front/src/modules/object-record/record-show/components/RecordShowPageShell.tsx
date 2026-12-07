@@ -10,7 +10,7 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { PageLayoutRecordPageRenderer } from '@/object-record/record-show/components/PageLayoutRecordPageRenderer';
 import { RecordShowPageResourceEffect } from '@/object-record/record-show/components/RecordShowPageResourceEffect';
-import { SplitViewSecondPaneCloseButton } from '@/object-record/record-split-view/components/SplitViewSecondPaneCloseButton';
+import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
 import { RecordShowPageSSESubscribeEffect } from '@/object-record/record-show/components/RecordShowPageSSESubscribeEffect';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
@@ -103,7 +103,7 @@ export const RecordShowPageShell = ({
                 <>
                   <RecordShowCommandMenu />
                   {headerActions}
-                  <SplitViewSecondPaneCloseButton />
+                  <SecondPaneCloseButton />
                   {!isLayoutCustomizationModeEnabled && (
                     <SidePanelToggleButton />
                   )}

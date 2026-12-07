@@ -3,11 +3,9 @@ import { createStore, Provider as JotaiProvider } from 'jotai';
 import { useContext, useEffect } from 'react';
 import {
   createMemoryRouter,
-  MemoryRouter,
   type NavigateFunction,
   RouterProvider,
   useNavigate,
-  useRoutes,
 } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -16,9 +14,10 @@ import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/Workspac
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getMainSurfaceRouteObjects } from '@/app/routing/utils/getMainSurfaceRouteObjects';
 import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSidePanel';
-import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { type SplitViewPaneContextValue } from '@/object-record/record-split-view/types/SplitViewPaneContextValue';
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 
 const mockProviderStats = { current: 0, max: 0 };
 const mockSeenParams: Record<string, string | undefined>[] = [];
@@ -71,25 +70,32 @@ const paneNavigateRef: {
   first: NavigateFunction | null;
   second: NavigateFunction | null;
 } = { first: null, second: null };
-const secondPaneRef: { current: SplitViewPaneContextValue | null } = {
-  current: null,
-};
+const paneRef: {
+  first: PaneContextValue | null;
+  second: PaneContextValue | null;
+} = { first: null, second: null };
+const recordIndexPageMounts = { count: 0 };
 
 const PaneProbeEffect = () => {
   const navigate = useNavigate();
-  const splitViewPane = useContext(SplitViewPaneContext);
+  const pane = useContext(PaneContext);
 
   useEffect(() => {
-    if (!isDefined(splitViewPane)) {
+    if (!isDefined(pane)) {
       return;
     }
 
-    paneNavigateRef[splitViewPane.panePosition] = navigate;
+    paneNavigateRef[pane.panePosition] = navigate;
+    paneRef[pane.panePosition] = pane;
+  }, [navigate, pane]);
 
-    if (splitViewPane.panePosition === 'second') {
-      secondPaneRef.current = splitViewPane;
-    }
-  }, [navigate, splitViewPane]);
+  return null;
+};
+
+const RecordIndexPageMountProbeEffect = () => {
+  useEffect(() => {
+    recordIndexPageMounts.count += 1;
+  }, []);
 
   return null;
 };
@@ -101,6 +107,7 @@ const routeObjects: WorkspaceRouteObject[] = [
       <div>
         record index page
         <PaneProbeEffect />
+        <RecordIndexPageMountProbeEffect />
       </div>
     ),
     handle: { workspaceSurfaces: ['main'] },
@@ -122,23 +129,10 @@ const routeObjects: WorkspaceRouteObject[] = [
   },
 ];
 
-const navigateRef: { current: NavigateFunction | null } = { current: null };
-
-const NavigateProbeEffect = () => {
-  navigateRef.current = useNavigate();
-
-  return null;
-};
-
-const MainSurfaceRoutes = () =>
-  useRoutes([
-    {
-      element: <MainAppLayoutWithSidePanel />,
-      children: getMainSurfaceRouteObjects(routeObjects),
-    },
-  ]);
-
-const renderMainSurfaceInDataRouter = (initialEntry: string) => {
+const renderMainSurfaceInDataRouter = (
+  initialEntry: string,
+  store = createStore(),
+) => {
   const router = createMemoryRouter(
     [
       {
@@ -155,7 +149,7 @@ const renderMainSurfaceInDataRouter = (initialEntry: string) => {
   );
 
   render(
-    <JotaiProvider store={createStore()}>
+    <JotaiProvider store={store}>
       <AppNavigatorProvider router={router}>
         <PanePageHistoryEffect router={router} />
         <RouterProvider useTransitions={false} router={router} />
@@ -188,25 +182,15 @@ describe('MainAppLayoutWithSidePanel', () => {
   });
 
   it('hosts one set of route context store effects that reads the matched leaf params', async () => {
-    render(
-      <MemoryRouter initialEntries={['/objects/companies']}>
-        <NavigateProbeEffect />
-        <MainSurfaceRoutes />
-      </MemoryRouter>,
-    );
+    const router = renderMainSurfaceInDataRouter('/objects/companies');
 
     expect(await screen.findByText('record index page')).toBeInTheDocument();
-    // react-router shares one params object across a matched branch, so the provider above the routes reads leaf params
+    // react-router shares one params object across a matched branch, so the effects above the routes read leaf params
     expect(mockSeenParams.at(-1)?.objectNamePlural).toBe('companies');
 
-    act(() => {
-      navigateRef.current?.('/settings/profile');
-    });
+    await act(() => router.navigate('/settings/profile'));
 
-    await waitFor(() => {
-      expect(screen.getByText('settings page')).toBeInTheDocument();
-    });
-
+    expect(screen.getByText('settings page')).toBeInTheDocument();
     expect(mockSeenParams.at(-1)?.objectNamePlural).toBeUndefined();
     expect(mockProviderStats.max).toBe(1);
   });
@@ -268,11 +252,53 @@ describe('MainAppLayoutWithSidePanel', () => {
     });
 
     act(() => {
-      secondPaneRef.current?.closeSecondPane();
+      paneRef.second?.closeSecondPane();
     });
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/object/company/2');
+    });
+    expect(screen.queryByText('record index page')).not.toBeInTheDocument();
+  });
+
+  it('keeps the first page mounted while the second pane opens and closes', async () => {
+    recordIndexPageMounts.count = 0;
+
+    const router = renderMainSurfaceInDataRouter('/objects/companies');
+
+    await screen.findByText('record index page');
+
+    act(() => {
+      paneRef.first?.openInSecondPane({ to: '/object/company/1' });
+    });
+
+    expect(await screen.findByText('record show page')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(
+      '/objects/companies/split/object/company/1',
+    );
+
+    act(() => {
+      paneRef.second?.closeSecondPane();
+    });
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/objects/companies');
+    });
+    expect(recordIndexPageMounts.count).toBe(1);
+  });
+
+  it('shows the second page alone when there is no room for two panes', async () => {
+    const store = createStore();
+
+    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+
+    const router = renderMainSurfaceInDataRouter(
+      '/objects/companies/split/object/company/1',
+      store,
+    );
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/object/company/1');
     });
     expect(screen.queryByText('record index page')).not.toBeInTheDocument();
   });

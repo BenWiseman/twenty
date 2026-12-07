@@ -4,8 +4,8 @@ import { type Path } from 'react-router-dom';
 
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { SplitViewPaneNavigatorProvider } from '@/object-record/record-split-view/components/SplitViewPaneNavigatorProvider';
-import { SPLIT_VIEW_LIST_PANE_WIDTH } from '@/object-record/record-split-view/constants/SplitViewListPaneWidth';
+import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
+import { SPLIT_VIEW_LIST_PANE_WIDTH } from '@/pane-page/constants/SplitViewListPaneWidth';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
@@ -19,6 +19,12 @@ const StyledPane = styled.div`
   &[data-has-list-pane-width='true'] {
     flex: 0 0 ${SPLIT_VIEW_LIST_PANE_WIDTH}px;
   }
+
+  @media print {
+    display: block;
+    min-height: auto;
+    min-width: auto;
+  }
 `;
 
 const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
@@ -26,17 +32,17 @@ const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
   second: { instanceId: 'second' },
 } satisfies Record<PanePosition, { instanceId: PanePosition }>;
 
-type SplitViewPaneProps = {
+type PaneProps = {
   panePosition: PanePosition;
   location: Path;
   hasListPaneWidth?: boolean;
 };
 
-export const SplitViewPane = ({
+export const Pane = ({
   panePosition,
   location,
   hasListPaneWidth = false,
-}: SplitViewPaneProps) => {
+}: PaneProps) => {
   const store = useStore();
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
@@ -50,12 +56,12 @@ export const SplitViewPane = ({
       <ContextStoreComponentInstanceContext.Provider
         value={CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[panePosition]}
       >
-        <SplitViewPaneNavigatorProvider panePosition={panePosition}>
+        <PaneNavigatorProvider panePosition={panePosition}>
           <WorkspaceRoutes
             location={location}
             fallback={<WorkspaceRouteUnavailable />}
           />
-        </SplitViewPaneNavigatorProvider>
+        </PaneNavigatorProvider>
       </ContextStoreComponentInstanceContext.Provider>
     </StyledPane>
   );

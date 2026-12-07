@@ -13,7 +13,7 @@ export const getValidationRuleFormErrors = ({
   values,
   fields,
 }: {
-  values: ValidationRuleFormValues;
+  values: Pick<ValidationRuleFormValues, 'name' | 'message' | 'expression'>;
   fields: ExpressionFieldDescriptor[];
 }): ValidationRuleFormError[] => {
   const compilationResult = compileValidationRuleExpression({

@@ -5,7 +5,7 @@ import { type ReactNode } from 'react';
 import { useFormFlashChat } from '@/form-flash-chat/hooks/useFormFlashChat';
 import { formFlashChatIntegrationState } from '@/form-flash-chat/states/formFlashChatIntegrationState';
 import { type FormFlashChatIntegration } from '@/form-flash-chat/types/FormFlashChatIntegration';
-import { type FormFlashChatFormType } from '~/generated-metadata/graphql';
+import { FormFlashChatFormType } from '~/generated-metadata/graphql';
 
 const mockMutate = jest.fn();
 
@@ -29,7 +29,7 @@ const buildIntegration = (
   values: Record<string, string | null>,
   onUpdate = jest.fn(),
 ): FormFlashChatIntegration => ({
-  formType: 'VALIDATION_RULE' as FormFlashChatFormType,
+  formType: FormFlashChatFormType.VALIDATION_RULE,
   editableFields: [
     { name: 'expression', label: 'Condition', type: 'TEXT', isNullable: false },
     { name: 'message', label: 'Message', type: 'TEXT', isNullable: false },

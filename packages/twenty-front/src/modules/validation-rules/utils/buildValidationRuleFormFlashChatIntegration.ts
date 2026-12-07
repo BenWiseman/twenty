@@ -1,5 +1,7 @@
 import { t } from '@lingui/core/macro';
+import { type FormFlashChatForm } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type FormFlashChatIntegration } from '@/form-flash-chat/types/FormFlashChatIntegration';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -7,6 +9,18 @@ import { type ValidationRuleFormError } from '@/validation-rules/types/Validatio
 import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
 import { getValidationRuleErrorFields } from '@/validation-rules/utils/getValidationRuleErrorFields';
 import { FormFlashChatFormType } from '~/generated-metadata/graphql';
+
+const toValidationRuleFormValuesUpdate = (
+  update: FormFlashChatForm['values'],
+): Partial<ValidationRuleFormValues> => ({
+  ...(isDefined(update.name) && { name: update.name }),
+  ...('description' in update && { description: update.description ?? null }),
+  ...(isDefined(update.expression) && { expression: update.expression }),
+  ...(isDefined(update.message) && { message: update.message }),
+  ...('errorFieldMetadataId' in update && {
+    errorFieldMetadataId: update.errorFieldMetadataId ?? null,
+  }),
+});
 
 export const buildValidationRuleFormFlashChatIntegration = ({
   objectMetadataItem,
@@ -80,5 +94,5 @@ export const buildValidationRuleFormFlashChatIntegration = ({
       .filter((field) => field.isActive && !field.isSystem)
       .map(({ name, label, type }) => ({ name, label, type })),
   },
-  onUpdate: (update) => onUpdate(update as Partial<ValidationRuleFormValues>),
+  onUpdate: (update) => onUpdate(toValidationRuleFormValuesUpdate(update)),
 });

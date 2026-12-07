@@ -108,11 +108,22 @@ export const useFormFlashChat = () => {
         return;
       }
 
+      const result = data?.runFormFlashChat;
+
+      if (!isDefined(result)) {
+        finishRun(run, {
+          text: '',
+          fieldUpdates: [],
+          error: t`The assistant could not answer.`,
+        });
+
+        return;
+      }
+
       const currentIntegration =
         store.get(formFlashChatIntegrationState.atom) ?? integration;
-      const result = data?.runFormFlashChat;
       const { appliedValues, outcomes } = resolveFormFlashChatUpdate({
-        update: result?.formUpdate ?? {},
+        update: result.formUpdate,
         editableFields: currentIntegration.editableFields,
         currentValues: currentIntegration.values,
         valuesKnownToAssistant: run.valuesKnownToAssistant,
@@ -122,7 +133,7 @@ export const useFormFlashChat = () => {
         currentIntegration.onUpdate(appliedValues);
       }
 
-      const replyText = result?.text?.trim() ?? '';
+      const replyText = result.text?.trim() ?? '';
       const assistantContent = [replyText, describeFieldUpdates(outcomes)]
         .filter(isNonEmptyString)
         .join('\n\n');
@@ -138,10 +149,9 @@ export const useFormFlashChat = () => {
       finishRun(run, {
         text: replyText,
         fieldUpdates: outcomes,
-        error:
-          result?.success === false
-            ? (result.error ?? t`The assistant could not answer.`)
-            : null,
+        error: result.success
+          ? null
+          : (result.error ?? t`The assistant could not answer.`),
       });
     } catch (error) {
       finishRun(run, {

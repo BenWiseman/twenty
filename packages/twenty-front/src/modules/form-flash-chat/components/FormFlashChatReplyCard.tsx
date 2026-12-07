@@ -27,6 +27,7 @@ const StyledReply = styled.div`
   max-height: ${REPLY_MAX_HEIGHT};
   padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[2]}
     ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
+  pointer-events: auto;
   width: 100%;
 `;
 

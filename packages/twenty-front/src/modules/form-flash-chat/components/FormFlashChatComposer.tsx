@@ -45,6 +45,7 @@ const StyledComposer = styled.div<{ isExpanded: boolean }>`
     isExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT};
   max-width: 100%;
   overflow: hidden;
+  pointer-events: auto;
   position: relative;
   transition:
     width ${EXPAND_TRANSITION},
@@ -120,7 +121,8 @@ const StyledActions = styled.div`
 
 const StyledModelTier = styled.div<{ isExpanded: boolean }>`
   display: flex;
-  max-width: ${({ isExpanded }) => (isExpanded ? '48px' : '0')};
+  max-width: ${({ isExpanded }) =>
+    isExpanded ? themeCssVariables.spacing[12] : '0'};
   opacity: ${({ isExpanded }) => (isExpanded ? 1 : 0)};
   overflow: hidden;
   transition:
@@ -185,32 +187,35 @@ export const FormFlashChatComposer = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      if (event.nativeEvent.isComposing) {
-        return;
-      }
+    const isSendKey =
+      event.key === 'Enter' &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing;
+    const isClearKey = event.key === 'Escape' && !isRunning;
 
-      event.preventDefault();
+    if (!isSendKey && !isClearKey) {
+      return;
+    }
 
-      if (hasText) {
-        send();
-      } else {
-        event.currentTarget.blur();
-      }
+    event.preventDefault();
+
+    if (isClearKey) {
+      event.stopPropagation();
+    }
+
+    if (!hasText) {
+      event.currentTarget.blur();
 
       return;
     }
 
-    if (event.key === 'Escape' && !isRunning) {
-      event.preventDefault();
-      event.stopPropagation();
+    if (isSendKey) {
+      send();
 
-      if (hasText) {
-        setText('');
-      } else {
-        event.currentTarget.blur();
-      }
+      return;
     }
+
+    setText('');
   };
 
   return (

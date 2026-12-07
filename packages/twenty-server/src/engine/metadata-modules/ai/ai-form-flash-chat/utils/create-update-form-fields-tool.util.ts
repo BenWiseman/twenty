@@ -15,7 +15,7 @@ const buildFieldValueSchema = ({
   const optionValues = options?.map(({ value }) => value) ?? [];
   const valueSchema =
     type === 'SELECT' && isNonEmptyArray(optionValues)
-      ? z.enum(optionValues as [string, ...string[]])
+      ? z.enum(optionValues)
       : z.string();
   const optionsDescription = isNonEmptyArray(options)
     ? ` Options: ${options.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`

@@ -8,6 +8,7 @@ import { FormFlashChatComposer } from '@/form-flash-chat/components/FormFlashCha
 import { FormFlashChatEffect } from '@/form-flash-chat/components/FormFlashChatEffect';
 import { FormFlashChatReplyCard } from '@/form-flash-chat/components/FormFlashChatReplyCard';
 import { FORM_FLASH_CHAT_EXPANDED_WIDTH } from '@/form-flash-chat/constants/FormFlashChatExpandedWidth';
+import { FORM_FLASH_CHAT_Z_INDEX } from '@/form-flash-chat/constants/FormFlashChatZIndex';
 import { useFormFlashChat } from '@/form-flash-chat/hooks/useFormFlashChat';
 import { type FormFlashChatIntegration } from '@/form-flash-chat/types/FormFlashChatIntegration';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -24,11 +25,7 @@ const StyledContainer = styled.div`
   position: absolute;
   transform: translateX(-50%);
   width: ${FORM_FLASH_CHAT_EXPANDED_WIDTH};
-  z-index: 1;
-
-  & > * {
-    pointer-events: auto;
-  }
+  z-index: ${FORM_FLASH_CHAT_Z_INDEX};
 `;
 
 type FormFlashChatProps = {

@@ -14,7 +14,7 @@ const StyledFieldUpdate = styled.div`
 `;
 
 type FormFlashChatFieldUpdateProps = {
-  fieldUpdate: FormFlashChatFieldUpdateOutcome;
+  fieldUpdate: Pick<FormFlashChatFieldUpdateOutcome, 'label' | 'status'>;
 };
 
 export const FormFlashChatFieldUpdate = ({

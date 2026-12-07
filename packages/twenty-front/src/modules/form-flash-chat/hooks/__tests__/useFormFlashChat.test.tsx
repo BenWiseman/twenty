@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
+import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { useFormFlashChat } from '@/form-flash-chat/hooks/useFormFlashChat';
 import { FormFlashChatComponentInstanceContext } from '@/form-flash-chat/contexts/FormFlashChatComponentInstanceContext';
@@ -62,9 +63,13 @@ const renderFormFlashChat = ({
   const { result } = renderHook(() => useFormFlashChat(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <Provider store={store}>
-        <FormFlashChatComponentInstanceContext.Provider value={{ instanceId }}>
-          {children}
-        </FormFlashChatComponentInstanceContext.Provider>
+        <ToastProvider>
+          <FormFlashChatComponentInstanceContext.Provider
+            value={{ instanceId }}
+          >
+            {children}
+          </FormFlashChatComponentInstanceContext.Provider>
+        </ToastProvider>
       </Provider>
     ),
   });

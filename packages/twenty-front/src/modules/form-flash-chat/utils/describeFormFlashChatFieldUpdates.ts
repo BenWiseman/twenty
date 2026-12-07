@@ -5,13 +5,13 @@ import { type FormFlashChatFieldUpdateOutcome } from '@/form-flash-chat/types/Fo
 const describeFieldUpdate = ({
   fieldName,
   status,
-}: FormFlashChatFieldUpdateOutcome): string =>
+}: Pick<FormFlashChatFieldUpdateOutcome, 'fieldName' | 'status'>): string =>
   status === 'APPLIED'
     ? doNotTranslate(`${fieldName} applied`)
     : doNotTranslate(`${fieldName} rejected, the person had edited it`);
 
 export const describeFormFlashChatFieldUpdates = (
-  fieldUpdates: FormFlashChatFieldUpdateOutcome[],
+  fieldUpdates: Pick<FormFlashChatFieldUpdateOutcome, 'fieldName' | 'status'>[],
 ): string =>
   fieldUpdates.length === 0
     ? ''

@@ -2,7 +2,8 @@ import { type useStore } from 'jotai';
 import { type RouterState } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
+import { getSplitViewPanePageRouteParams } from '@/app/routing/split-view/utils/getSplitViewPanePageRouteParams';
+import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
@@ -10,7 +11,7 @@ import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePa
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
-import { getPanePagePointers } from '@/pane-page/utils/getPanePagePointers';
+import { setContextStoreEntryIdsFromPanePageIds } from '@/pane-page/utils/setContextStoreEntryIdsFromPanePageIds';
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
@@ -45,6 +46,8 @@ export const syncPanePageHistoryWithRouterState = ({
     panePageHistoryEntry: {
       locationKey: location.key,
       pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
       panePageIds,
     },
   });
@@ -58,26 +61,36 @@ export const syncPanePageHistoryWithRouterState = ({
     return;
   }
 
-  // TODO(bosiraphael): fill the second pane page's store too once split view is mounted
-  setRouteContextStoreValues({
+  const { panePageIds: nextPanePageIds } = nextPanePageHistoryEntry;
+  const splitViewPaneLocations = parseSplitViewPaneLocationsFromPath(location);
+
+  if (isDefined(splitViewPaneLocations) && isDefined(nextPanePageIds.second)) {
+    const { firstPaneLocation, secondPaneLocation } = splitViewPaneLocations;
+
+    setRouteContextStoreValues({
+      store,
+      contextStoreInstanceId: nextPanePageIds.first,
+      location: firstPaneLocation,
+      routeParams: getSplitViewPanePageRouteParams(firstPaneLocation),
+    });
+    setRouteContextStoreValues({
+      store,
+      contextStoreInstanceId: nextPanePageIds.second,
+      location: secondPaneLocation,
+      routeParams: getSplitViewPanePageRouteParams(secondPaneLocation),
+    });
+  } else {
+    setRouteContextStoreValues({
+      store,
+      contextStoreInstanceId: nextPanePageIds.first,
+      location,
+      routeParams: matches.at(-1)?.params,
+    });
+    store.set(focusedPanePositionState.atom, 'first');
+  }
+
+  setContextStoreEntryIdsFromPanePageIds({
     store,
-    contextStoreInstanceId: nextPanePageHistoryEntry.panePageIds.first,
-    location,
-    routeParams: matches.at(-1)?.params,
+    panePageIds: nextPanePageIds,
   });
-
-  const panePagePointers = getPanePagePointers({
-    panePageIds: nextPanePageHistoryEntry.panePageIds,
-    focusedPanePosition: store.get(focusedPanePositionState.atom),
-  });
-
-  Object.entries(panePagePointers).forEach(
-    ([panePagePointerName, panePageId]) =>
-      store.set(
-        contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
-          panePagePointerName,
-        ),
-        panePageId,
-      ),
-  );
 };

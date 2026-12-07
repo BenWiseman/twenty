@@ -43,8 +43,9 @@ const getWorkspaceRouteObjects = (
     ];
   });
 
-// The side panel remounts per location, so its route context store effects live inside the routed tree
+// Routes rendered from their own location (side panel, split view panes) host their route context store effects inside the routed tree
 export const getWorkspaceRouteObjectsForSurface = (
   routeObjects: WorkspaceRouteObject[],
   surface: WorkspaceSurfaceType,
-) => getWorkspaceRouteObjects(routeObjects, surface, surface === 'side-panel');
+  hasOwnLocation = surface === 'side-panel',
+) => getWorkspaceRouteObjects(routeObjects, surface, hasOwnLocation);

@@ -381,6 +381,9 @@ import { AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand }
 import { CreateMetadataShareCoreTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796647921000-create-metadata-share-core-table';
 import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796654420000-add-conditional-availability-to-view-field';
 import { EmptyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796664962056-empty';
+import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796666957208-add-face-to-agent';
+import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-slow-1796666958208-replace-sleepy-assistant-avatar-face';
+import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-slow-1796666959208-set-marcel-as-default-assistant-profile';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -764,4 +767,7 @@ export const INSTANCE_COMMANDS = [
   CreateMetadataShareCoreTableFastInstanceCommand,
   AddConditionalAvailabilityToViewFieldFastInstanceCommand,
   EmptyFastInstanceCommand,
+  AddFaceToAgentFastInstanceCommand,
+  ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
+  SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,
 ];

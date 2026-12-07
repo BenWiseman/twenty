@@ -1,8 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { WorkspaceRoutesLayout } from '@/app/routing/components/WorkspaceRoutesLayout';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
-import { RouteContextStoreEffectsOutlet } from '@/context-store/components/RouteContextStoreEffectsOutlet';
 import { Panes } from '@/pane-page/components/Panes';
 import { PANE_ROUTE_PATHS } from '@/pane-page/constants/PaneRoutePaths';
 
@@ -16,7 +16,7 @@ export const createMainLayoutRouteObjects = (
 
   return [
     {
-      element: <RouteContextStoreEffectsOutlet />,
+      element: <WorkspaceRoutesLayout />,
       children: mainSurfaceRouteObjects.filter(
         ({ path }) => !isDefined(path) || !PANE_ROUTE_PATHS.includes(path),
       ),

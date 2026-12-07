@@ -1,7 +1,7 @@
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { WorkspaceRoutesLayout } from '@/app/routing/components/WorkspaceRoutesLayout';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
-import { RouteContextStoreEffectsOutlet } from '@/context-store/components/RouteContextStoreEffectsOutlet';
 import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import { MemoryRouter, Outlet, useRoutes } from 'react-router-dom';
@@ -190,7 +190,7 @@ const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface({
 const MainSurfaceRoutes = () =>
   useRoutes([
     {
-      element: <RouteContextStoreEffectsOutlet />,
+      element: <WorkspaceRoutesLayout />,
       children: mainSurfaceRouteObjects,
     },
   ]);
@@ -201,7 +201,7 @@ const SidePanelHostLayout = () => (
     {useRoutes(
       [
         {
-          element: <RouteContextStoreEffectsOutlet />,
+          element: <WorkspaceRoutesLayout />,
           children: sidePanelRouteObjects,
         },
       ],

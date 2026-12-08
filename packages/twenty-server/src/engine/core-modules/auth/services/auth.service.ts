@@ -10,7 +10,11 @@ import ms from 'ms';
 import { PasswordUpdateNotifyEmail, renderEmail } from 'twenty-emails';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { AppPath, ConnectedAccountProvider } from 'twenty-shared/types';
-import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import {
+  assertIsDefinedOrThrow,
+  getDomainFromEmail,
+  isDefined,
+} from 'twenty-shared/utils';
 import { IsNull, Repository } from 'typeorm';
 
 import {
@@ -1053,6 +1057,30 @@ export class AuthService {
     authProvider: AuthProviderEnum.Google | AuthProviderEnum.Microsoft,
   ): Promise<string> {
     const email = rawEmail.toLowerCase();
+    const microsoftAutoJoinWorkspaceId =
+      authProvider === AuthProviderEnum.Microsoft
+        ? this.twentyConfigService.get('AUTH_MICROSOFT_AUTO_JOIN_WORKSPACE_ID')
+        : undefined;
+
+    if (isDefined(microsoftAutoJoinWorkspaceId)) {
+      const allowedDomain = this.twentyConfigService.get(
+        'AUTH_MICROSOFT_AUTO_JOIN_DOMAIN',
+      );
+
+      if (
+        !this.twentyConfigService.get('AUTH_MICROSOFT_TENANT_ID') ||
+        !allowedDomain ||
+        getDomainFromEmail(email) !== allowedDomain.toLowerCase() ||
+        (workspaceId && workspaceId !== microsoftAutoJoinWorkspaceId)
+      ) {
+        throw new AuthException(
+          'This Microsoft account cannot sign in to this workspace',
+          AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        );
+      }
+
+      workspaceId = microsoftAutoJoinWorkspaceId;
+    }
 
     const existingUser =
       await this.userService.findUserByEmailWithWorkspaces(email);
@@ -1102,6 +1130,16 @@ export class AuthService {
     });
 
     try {
+      if (
+        isDefined(microsoftAutoJoinWorkspaceId) &&
+        currentWorkspace?.id !== microsoftAutoJoinWorkspaceId
+      ) {
+        throw new AuthException(
+          'Microsoft sign-in workspace not found',
+          AuthExceptionCode.WORKSPACE_NOT_FOUND,
+        );
+      }
+
       const invitation =
         currentWorkspace && email
           ? await this.findInvitationForSignInUp({
@@ -1122,12 +1160,14 @@ export class AuthService {
         existingUser,
       );
 
-      await this.checkAccessForSignIn({
-        userData,
-        invitation,
-        workspaceInviteHash,
-        workspace: currentWorkspace,
-      });
+      if (!isDefined(microsoftAutoJoinWorkspaceId)) {
+        await this.checkAccessForSignIn({
+          userData,
+          invitation,
+          workspaceInviteHash,
+          workspace: currentWorkspace,
+        });
+      }
 
       const { user, workspace } = await this.signInUp({
         invitation,

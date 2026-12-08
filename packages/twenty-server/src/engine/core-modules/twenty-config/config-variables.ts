@@ -5,6 +5,7 @@ import {
   IsDateString,
   IsDefined,
   IsEnum,
+  IsFQDN,
   IsIn,
   IsInt,
   Min,
@@ -307,6 +308,26 @@ export class ConfigVariables {
   @IsOptional()
   @IsUUID()
   AUTH_MICROSOFT_TENANT_ID: string | undefined;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.MICROSOFT_AUTH,
+    description: 'Email domain allowed to join through the configured Microsoft tenant.',
+    type: ConfigVariableType.STRING,
+    isEnvOnly: true,
+  })
+  @IsOptional()
+  @IsFQDN()
+  AUTH_MICROSOFT_AUTO_JOIN_DOMAIN: string | undefined;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.MICROSOFT_AUTH,
+    description: 'Workspace ID for Microsoft domain-based sign-in and enrollment.',
+    type: ConfigVariableType.STRING,
+    isEnvOnly: true,
+  })
+  @IsOptional()
+  @IsUUID()
+  AUTH_MICROSOFT_AUTO_JOIN_WORKSPACE_ID: string | undefined;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.MICROSOFT_AUTH,

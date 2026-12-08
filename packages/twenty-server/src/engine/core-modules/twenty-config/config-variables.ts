@@ -299,6 +299,17 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.MICROSOFT_AUTH,
+    description:
+      'Microsoft Entra directory (tenant) ID for sign-in. Leave unset to use the common endpoint.',
+    type: ConfigVariableType.STRING,
+    isEnvOnly: true,
+  })
+  @IsOptional()
+  @IsUUID()
+  AUTH_MICROSOFT_TENANT_ID: string | undefined;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.MICROSOFT_AUTH,
     isSensitive: true,
     description: 'Client secret for Microsoft authentication',
     type: ConfigVariableType.STRING,
